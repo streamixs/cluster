@@ -13,3 +13,46 @@ helmCharts:
     repo: https://helm.cilium.io/
     valuesFile: values.yaml
     version: 1.20.5
+
+# Le chart Cilium genere sa CA et les certificats Hubble a chaque rendu Helm
+# et les marque `cilium.io/helm-template-non-idempotent`. Le repo-server n'a
+# pas de lookup cluster: les donnees changent a chaque template.
+#
+# Ces secrets sont crees par `make cilium` au bootstrap. ArgoCD ne doit jamais
+# les reappliquer: meme un simple changement de label de version du chart
+# declencherait un apply complet et une rotation de CA. `hook: Skip` les sort
+# du sync et du calcul de sante sans les pruner.
+patches:
+  - target:
+      kind: Secret
+      name: cilium-ca
+      namespace: kube-system
+    patch: |
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: cilium-ca
+        annotations:
+          argocd.argoproj.io/hook: Skip
+  - target:
+      kind: Secret
+      name: hubble-server-certs
+      namespace: kube-system
+    patch: |
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: hubble-server-certs
+        annotations:
+          argocd.argoproj.io/hook: Skip
+  - target:
+      kind: Secret
+      name: hubble-relay-client-certs
+      namespace: kube-system
+    patch: |
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: hubble-relay-client-certs
+        annotations:
+          argocd.argoproj.io/hook: Skip
