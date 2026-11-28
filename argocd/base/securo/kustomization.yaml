@@ -44,6 +44,18 @@ helmCharts:
 # d'ou ce patch: fsGroup 1000 est le groupe redis, Kubernetes applique la
 # propriete de groupe au volume au montage.
 patches:
+  # Pod de test du chart (`helm.sh/hook: test`), destine a `helm test`. Il n'a
+  # aucun sens en deploiement continu.
+  - target:
+      kind: Pod
+      name: securo-test-connection
+    patch: |
+      apiVersion: v1
+      kind: Pod
+      metadata:
+        name: securo-test-connection
+      $patch: delete
+
   - target: {kind: StatefulSet, name: securo-redis-master}
     patch: |
       apiVersion: apps/v1
