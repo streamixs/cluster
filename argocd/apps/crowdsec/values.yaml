@@ -44,6 +44,13 @@ lapi:
       value: "streamixs-prod"
     - name: ENROLL_TAGS
       value: "k8s prod"
+    # Cle partagee avec le plugin Traefik (Secret crowdsec-bouncer-key dans
+    # le namespace traefik). Le LAPI enregistre le bouncer "traefik".
+    - name: BOUNCER_KEY_traefik
+      valueFrom:
+        secretKeyRef:
+          name: crowdsec-keys
+          key: BOUNCER_KEY_traefik
   resources:
     requests:
       cpu: 100m
