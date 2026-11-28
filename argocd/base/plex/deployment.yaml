@@ -18,12 +18,27 @@ spec:
         - name: plex
           image: plexinc/pms-docker:1.43.6.11085-d1e52e169
           imagePullPolicy: IfNotPresent
+          # Le script de premier demarrage de l'image applique PLEX_UID/PLEX_GID
+          # et chown /config. On supprime le sentinel pour qu'il s'execute aussi
+          # lors d'un simple restart de conteneur.
+          command: ["/bin/sh", "-c"]
+          args:
+            - rm -f /.firstRunComplete; exec /init
           ports:
             - name: plex
               containerPort: 32400
           env:
             - name: TZ
               value: "Europe/Paris"
+            # Meme UID/GID que les *arr, qBittorrent et HolyArrs : Plex peut
+            # lire les hardlinks en 700 sans repasser par root ni chmod 777.
+            - name: PLEX_UID
+              value: "65534"
+            - name: PLEX_GID
+              value: "65534"
+            # Chown /config vers plex:plex au premier demarrage (10 Gi).
+            - name: CHANGE_CONFIG_DIR_OWNERSHIP
+              value: "true"
             - name: PLEX_CLAIM
               valueFrom:
                 secretKeyRef:
