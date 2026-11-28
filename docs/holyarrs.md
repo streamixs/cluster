@@ -48,20 +48,40 @@ l'owner et ne remplace pas ce mot de passe.
 
 ## Bibliothèques et import
 
-Montages identiques aux *arr :
+Le partage NFS est monté **une seule fois** à `/data`, pas en subPaths
+séparés :
 
-| Conteneur | NFS |
+| Conteneur HolyArrs | NFS |
 |---|---|
-| `/movies` | `media-pvc` subPath `movies` |
-| `/tv` | `media-pvc` subPath `tv` |
-| `/music` | `media-pvc` subPath `music` |
-| `/downloads` | `media-pvc` subPath `downloads` |
+| `/data` | `media-pvc` (partage complet) |
+
+HolyArrs voit donc `/data/movies`, `/data/tv`, `/data/music` et
+`/data/downloads`. Les anciens *arr continuent de voir `/movies`, `/tv`,
+`/music` et `/downloads` : ce sont les mêmes fichiers sur la NFS.
 
 **Settings > Import from other apps** : ajouter Sonarr, Radarr, Lidarr,
 Prowlarr et qBittorrent avec leur URL interne et leur API key. HolyArrs lit
 les anciennes apps et ne les modifie pas ; il crée sa propre catégorie
-`holyarrs` dans qBittorrent. Les chemins étant identiques, l'import des
-bibliothèques ne demande pas de table de mapping.
+`holyarrs` dans qBittorrent.
+
+Les chemins diffèrent entre les anciennes apps et HolyArrs. Utiliser les
+path rules de l'import (`/movies` → `/data/movies`, `/tv` → `/data/tv`,
+`/music` → `/data/music`). Côté qBittorrent, ajouter le path pair
+`/downloads` → `/data/downloads` dans **Settings > Downloaders** : sans lui,
+HolyArrs ne retrouve pas les fichiers terminés.
+
+Si un dossier `/movies` a déjà été ajouté, **Settings > Library folders >
+Change path** vers `/data/movies` : les fichiers sont déjà au bon endroit,
+rien n'est déplacé. Faire de même pour `/tv` et `/music`.
+
+### Hardlinks
+
+Le montage unique permet les hardlinks : `/data/downloads` et
+`/data/movies` sont sur le même filesystem. Un torrent importé prend
+**aucun espace supplémentaire** et qBittorrent continue de seeder. Un import
+Usenet est déplacé. Vérifier dans **Settings > Library folders** que l'état
+est « Instant, no extra space » ; sinon, le path pair qBittorrent manque ou
+la NFS ne permet pas les liens (testé OK sur ce partage).
 
 Les intégrations pointent vers des adresses privées (`10.244.x.x`). Activer
 l'accès au réseau local dans **Settings > This app** (ou le switch équivalent
