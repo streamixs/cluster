@@ -54,6 +54,14 @@ spec:
           kind: CustomResourceDefinition
           jsonPointers:
             - /spec/preserveUnknownFields
+        # Le status imbrique des volumeClaimTemplates d'un StatefulSet n'est
+        # pas retire par la normalisation d'ArgoCD: le PVC template reste
+        # Pending et l'Application parait OutOfSync en permanence. Ce champ
+        # est read-only, l'ignorer ne masque aucun changement de spec.
+        - group: apps
+          kind: StatefulSet
+          jqPathExpressions:
+            - .spec.volumeClaimTemplates[].status
       syncPolicy:
         automated:
           prune: true
