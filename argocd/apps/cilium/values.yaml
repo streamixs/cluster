@@ -45,3 +45,18 @@ hubble:
 
 ingressController:
   enabled: false
+
+# Un noeud a la fois. Le defaut du chart est maxUnavailable: 2, ce qui
+# redemarre deux agents Cilium en meme temps sur les quatre noeuds. Pour un
+# upgrade CNI on prefere garder trois noeuds avec un agent operationnel.
+updateStrategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxUnavailable: 1
+
+envoy:
+  # Meme raison pour le DaemonSet cilium-envoy, qui porte le proxy L7.
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
