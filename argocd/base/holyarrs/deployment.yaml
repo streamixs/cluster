@@ -91,8 +91,9 @@ spec:
               value: 10.244.0.0/16
             - name: HOLYARRS_ALLOWED_HOSTS
               value: holyarrs.streamixs.com
-            # Meme chemin que le conteneur qBittorrent; HolyArrs cree la
-            # categorie "holyarrs" et n'ecrit jamais dans celle des *arr.
+            # Cote qBittorrent le dossier est /downloads; cote HolyArrs le
+            # fichier termine est sous /data/downloads. Ajouter le path pair
+            # /downloads -> /data/downloads dans Settings > Downloaders.
             - name: HOLYARRS_SAVE_PATH
               value: /downloads
             # Compte owner cree au premier demarrage depuis le Secret SOPS.
@@ -134,21 +135,12 @@ spec:
             - name: owner-password
               mountPath: /run/secrets/holyarrs
               readOnly: true
-            # Memes chemins que Sonarr/Radarr/Lidarr: l'import des
-            # bibliotheques et les hardlinks downloads -> library marchent
-            # sans table de mapping de chemins.
+            # Un seul montage du partage NFS complet a /data: HolyArrs voit
+            # /data/downloads et /data/movies sur le meme filesystem et peut
+            # hardlinker. Les montages separes /movies, /tv, /music,
+            # /downloads forcaient une copie complete a chaque import.
             - name: media
-              mountPath: /movies
-              subPath: movies
-            - name: media
-              mountPath: /tv
-              subPath: tv
-            - name: media
-              mountPath: /music
-              subPath: music
-            - name: media
-              mountPath: /downloads
-              subPath: downloads
+              mountPath: /data
       volumes:
         - name: config
           persistentVolumeClaim:
