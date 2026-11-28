@@ -54,13 +54,10 @@ repoServer:
   initContainers:
     - name: install-ksops
       # renovate: datasource=docker depName=viaductoss/ksops
-      image: viaductoss/ksops:v4.3.3
-      command: ["/bin/sh", "-c"]
-      args:
-        - echo "Installing KSOPS...";
-          mv ksops /custom-tools/;
-          mv kustomize /custom-tools/;
-          echo "Done.";
+      image: viaductoss/ksops:v4.5.1
+      # Depuis KSOPS 4.4/4.5 l'image est distroless: plus de /bin/sh.
+      # La sous-commande install copie ksops et kustomize dans le volume.
+      command: ["/usr/local/bin/ksops", "install", "--with-kustomize", "/custom-tools"]
       volumeMounts:
         - mountPath: /custom-tools
           name: custom-tools
