@@ -3,6 +3,10 @@ kind: PersistentVolumeClaim
 metadata:
   name: holyarrs-pvc
   namespace: media
+  annotations:
+    # Une erreur de Git ne doit pas supprimer la base SQLite, le master key
+    # et les backups integres. Le PVC se supprime explicitement si besoin.
+    argocd.argoproj.io/sync-options: Prune=false
 spec:
   accessModes:
     - ReadWriteOnce
