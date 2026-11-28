@@ -149,6 +149,9 @@ Les règles spécifiques sont dans `argocd/base/monitoring/alerts.yaml` :
 | `CNPGCollectorDown` | critical | collector down > 10 min |
 | `CNPGReplicationLag` | warning | lag > 30 s > 10 min |
 | `CNPGWaitingBackends` | warning | backends en attente > 15 min |
+| `ArgoCDAppSyncUnknown` | critical | sync_status Unknown > 5 min |
+| `ArgoCDAppNotSynced` | warning | OutOfSync > 30 min (hors cilium/securo) |
+| `ArgoCDAppUnhealthy` | warning | health_status != Healthy > 15 min |
 
 Pas de règle custom pour CrashLoopBackOff : `KubePodCrashLooping` couvre déjà
 le cas, avec un `for` de 15 min.
@@ -217,6 +220,23 @@ kubectl --kubeconfig ~/.talos/kubeconfig-prod -n securo \
 Vérifier `cnpg_collector_up`, les logs du pod PostgreSQL et l'état du cluster.
 Les backups ne sont pas encore configurés : ne pas compter sur
 `cnpg_pg_stat_archiver_failed_count` pour le moment.
+
+### ArgoCD
+
+```bash
+kubectl --kubeconfig ~/.talos/kubeconfig-prod -n argocd get applications
+kubectl --kubeconfig ~/.talos/kubeconfig-prod -n argocd \
+  get application <name> -o yaml
+kubectl --kubeconfig ~/.talos/kubeconfig-prod -n argocd \
+  logs statefulset/argocd-application-controller --tail=100
+kubectl --kubeconfig ~/.talos/kubeconfig-prod -n argocd \
+  logs deploy/argocd-repo-server --tail=100
+```
+
+`ArgoCDAppSyncUnknown` signale une erreur de génération de manifeste
+(repo-server, chart Helm, policy réseau, timeout). `ArgoCDAppNotSynced` ignore
+volontairement `cilium` et `securo`, qui sont en sync manuelle ; leur passage
+en `Unknown` reste couvert par l'alerte critique.
 
 ### CrashLoopBackOff
 

@@ -26,6 +26,11 @@ controller:
     # Evite de lancer tous les rendus lourds en meme temps.
     - --status-processors=10
     - --operation-processors=5
+  metrics:
+    # Service et ServiceMonitor pour les metriques ArgoCD.
+    enabled: true
+    serviceMonitor:
+      enabled: true
 
 repoServer:
   # Deux replicas pour absorber les rendus Helm concurrents.
