@@ -102,21 +102,34 @@ la configuration et la cle d'enrolement sont dans Git/SOPS.
 
 ## Phase 2 : bouncer Traefik
 
-Le bouncer n'est pas encore installe. Quand les detections auront ete
-observees quelques jours :
+Le bouncer est installe mais **pas encore attache a une route** :
 
-1. ajouter le plugin communautaire
-   `maxlerebourg/crowdsec-bouncer-traefik-plugin` (version pinnée) dans les
-   valeurs Traefik ;
-2. monter le Secret `crowdsec-bouncer-key` dans le pod Traefik ;
-3. creer un Middleware `traefik.io/v1alpha1` en mode `stream` avec
-   `crowdsecLapiKeyFile` ;
-4. l'attacher d'abord a une route canary, puis aux IngressRoutes publiques.
+- plugin communautaire `maxlerebourg/crowdsec-bouncer-traefik-plugin`
+  version `v1.4.5` dans les valeurs Traefik ;
+- Secret SOPS `crowdsec-bouncer-key` monte dans le pod Traefik ;
+- Middleware `traefik.io/v1alpha1` `crowdsec-bouncer` dans le namespace
+  `crowdsec`, en mode `stream` avec `crowdsecLapiKeyFile` ;
+- cle `BOUNCER_KEY_traefik` dans `crowdsec-keys`, partagee avec le plugin ;
+- LAPI enregistre le bouncer `traefik` (verifier avec
+  `cscli bouncers list`).
+
+Pour l'activer sur une route canary (HolyArrs) :
+
+```yaml
+middlewares:
+  - name: crowdsec-bouncer
+    namespace: crowdsec
+```
+
+Puis verifier que la route repond toujours, que le plugin est chargé
+(`kubectl -n traefik logs deploy/traefik`) et que le bouncer apparait dans
+`cscli bouncers list`. Ensuite seulement, ajouter le middleware aux autres
+IngressRoutes publiques.
 
 Le plugin est communautaire, pas first-party CrowdSec. Il doit etre teste sur
 une route non critique avant generalisation. Les IP privees sont couvertes par
-la collection `crowdsecurity/whitelists` ; les decisions doivent rester
-consultables et supprimables avec `cscli`.
+le parser `whitelists` deja installe par les collections de base ; les
+decisions doivent rester consultables et supprimables avec `cscli`.
 
 ## Source IP
 

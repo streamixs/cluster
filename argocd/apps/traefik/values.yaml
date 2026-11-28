@@ -61,3 +61,18 @@ metrics:
       enabled: true
     serviceMonitor:
       enabled: true
+
+# Bouncer CrowdSec (plugin communautaire, version pinnee). Le Middleware
+# "crowdsec-bouncer" est dans le namespace crowdsec; il n'est attache a aucune
+# route pour l'instant. La route canary sera ajoutee separement.
+experimental:
+  plugins:
+    bouncer:
+      moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
+      version: v1.4.5
+
+volumes:
+  - name: crowdsec-bouncer-key
+    mountPath: /etc/traefik/crowdsec
+    type: secret
+    secretName: crowdsec-bouncer-key

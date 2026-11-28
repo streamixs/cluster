@@ -6,6 +6,9 @@ namespace: traefik
 resources:
   - wildcard-certificate.yaml
 
+generators:
+  - generators/secret-generator.yaml
+
 helmCharts:
   - name: traefik
     namespace: traefik

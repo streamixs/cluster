@@ -7,6 +7,7 @@ resources:
   - namespace.yaml
   - postgres
   - policies
+  - middleware.yaml
 
 generators:
   - generators/secret-generator.yaml
