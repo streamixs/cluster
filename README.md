@@ -67,6 +67,7 @@ La procédure détaillée et les commandes `talosctl` exactes sont dans
 - [`docs/inventory.md`](docs/inventory.md) — nœuds, IPs, domaines, ports.
 - [`docs/scripts.md`](docs/scripts.md) — rotation ArgoCD/SOPS.
 - [`docs/hardlinks-media.md`](docs/hardlinks-media.md) — montage NFS unique, hardlinks et permissions.
+- [`docs/crowdsec.md`](docs/crowdsec.md) — detection CrowdSec, CNPG, Console et blocklists.
 
 ### Storage (TrueNAS)
 
