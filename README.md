@@ -66,6 +66,7 @@ La procédure détaillée et les commandes `talosctl` exactes sont dans
 - [`docs/network-policies.md`](docs/network-policies.md) — CiliumNetworkPolicy et PSS.
 - [`docs/inventory.md`](docs/inventory.md) — nœuds, IPs, domaines, ports.
 - [`docs/scripts.md`](docs/scripts.md) — rotation ArgoCD/SOPS.
+- [`docs/hardlinks-media.md`](docs/hardlinks-media.md) — montage NFS unique, hardlinks et permissions.
 
 ### Storage (TrueNAS)
 
