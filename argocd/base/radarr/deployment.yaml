@@ -16,12 +16,20 @@ spec:
         app: radarr
     spec:
       securityContext:
-        fsGroup: 1000
+        # Matche le groupe des dossiers de la NFS media (0:3002). Evite un
+        # chgrp recursif sur les 9 Ti au demarrage; l'app tourne en 65534.
+        fsGroup: 3002
         fsGroupChangePolicy: "OnRootMismatch"
       containers:
         - name: radarr
           image: lscr.io/linuxserver/radarr:6.4.4.10685-ls327
           imagePullPolicy: IfNotPresent
+          # Un seul montage /data, puis les chemins attendus par Radarr en
+          # symlinks. Le link() download -> library reste ainsi dans le meme
+          # filesystem et l'import hardlinke au lieu de copier.
+          command: ["/bin/sh", "-c"]
+          args:
+            - ln -sfn /data/movies /movies; ln -sfn /data/downloads /downloads; exec /init
           ports:
             - name: http
               containerPort: 7878
@@ -59,11 +67,7 @@ spec:
             - name: config
               mountPath: /config
             - name: media
-              mountPath: /movies
-              subPath: movies
-            - name: media
-              mountPath: /downloads
-              subPath: downloads
+              mountPath: /data
       volumes:
         - name: config
           persistentVolumeClaim:
