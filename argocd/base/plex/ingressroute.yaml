@@ -8,6 +8,9 @@ spec:
   routes:
     - match: Host(`plex.streamixs.com`)
       kind: Rule
+      middlewares:
+        - name: crowdsec-bouncer
+          namespace: crowdsec
       services:
         - name: plex
           port: 32400

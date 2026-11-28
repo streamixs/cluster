@@ -10,6 +10,8 @@ spec:
     - match: Host(`autobrr.streamixs.com`)
       kind: Rule
       middlewares:
+        - name: crowdsec-bouncer
+          namespace: crowdsec
         - name: forward-auth
           namespace: auth
       services:

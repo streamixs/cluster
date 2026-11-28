@@ -102,7 +102,9 @@ la configuration et la cle d'enrolement sont dans Git/SOPS.
 
 ## Phase 2 : bouncer Traefik
 
-Le bouncer est installe mais **pas encore attache a une route** :
+Le bouncer est installe et attache a **toutes les IngressRoutes publiques** :
+ArgoCD, auth/oauth, media, monitoring, Immich, Plex, Securo, Hermes, TrueNAS,
+Home Assistant. HolyArrs a servi de canary avant la generalisation.
 
 - plugin communautaire `maxlerebourg/crowdsec-bouncer-traefik-plugin`
   version `v1.4.5` dans les valeurs Traefik ;
@@ -113,23 +115,28 @@ Le bouncer est installe mais **pas encore attache a une route** :
 - LAPI enregistre le bouncer `traefik` (verifier avec
   `cscli bouncers list`).
 
-La route **HolyArrs** est la canary :
+Le middleware est place **avant** `forward-auth` pour bloquer l'IP avant
+l'authentification :
 
 ```yaml
 middlewares:
   - name: crowdsec-bouncer
     namespace: crowdsec
+  - name: forward-auth
+    namespace: auth
 ```
 
-Verifier que la route repond toujours, que le plugin est chargé
-(`kubectl -n traefik logs deploy/traefik`) et que le bouncer apparait dans
-`cscli bouncers list` avec un `Last API pull` recent. Ensuite seulement,
-ajouter le middleware aux autres IngressRoutes publiques.
+Les routes sans `forward-auth` (ArgoCD, Immich, Plex, Hermes, Securo, etc.)
+ont le bouncer seul.
 
-Le plugin est communautaire, pas first-party CrowdSec. Il doit etre teste sur
-une route non critique avant generalisation. Les IP privees sont couvertes par
-le parser `whitelists` deja installe par les collections de base ; les
-decisions doivent rester consultables et supprimables avec `cscli`.
+Verifier que les routes repondent toujours, que le plugin est chargé
+(`kubectl -n traefik logs deploy/traefik`) et que le bouncer apparait dans
+`cscli bouncers list` avec un `Last API pull` recent.
+
+Le plugin est communautaire, pas first-party CrowdSec. Les IP privees sont
+couvertes par le parser `whitelists` deja installe par les collections de
+base ; les decisions doivent rester consultables et supprimables avec
+`cscli`.
 
 ## Source IP
 

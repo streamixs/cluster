@@ -9,6 +9,9 @@ spec:
   routes:
     - match: Host(`oauth.streamixs.com`) && PathPrefix(`/oauth2/`)
       kind: Rule
+      middlewares:
+        - name: crowdsec-bouncer
+          namespace: crowdsec
       services:
         - name: oauth2-proxy
           port: 4180

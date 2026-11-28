@@ -32,6 +32,9 @@ spec:
   routes:
     - match: Host(`auth.streamixs.com`)
       kind: Rule
+      middlewares:
+        - name: crowdsec-bouncer
+          namespace: crowdsec
       services:
         - name: pocket-id
           port: 1411
