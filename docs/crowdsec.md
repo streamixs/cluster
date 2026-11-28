@@ -113,7 +113,7 @@ Le bouncer est installe mais **pas encore attache a une route** :
 - LAPI enregistre le bouncer `traefik` (verifier avec
   `cscli bouncers list`).
 
-Pour l'activer sur une route canary (HolyArrs) :
+La route **HolyArrs** est la canary :
 
 ```yaml
 middlewares:
@@ -121,10 +121,10 @@ middlewares:
     namespace: crowdsec
 ```
 
-Puis verifier que la route repond toujours, que le plugin est chargé
+Verifier que la route repond toujours, que le plugin est chargé
 (`kubectl -n traefik logs deploy/traefik`) et que le bouncer apparait dans
-`cscli bouncers list`. Ensuite seulement, ajouter le middleware aux autres
-IngressRoutes publiques.
+`cscli bouncers list` avec un `Last API pull` recent. Ensuite seulement,
+ajouter le middleware aux autres IngressRoutes publiques.
 
 Le plugin est communautaire, pas first-party CrowdSec. Il doit etre teste sur
 une route non critique avant generalisation. Les IP privees sont couvertes par
