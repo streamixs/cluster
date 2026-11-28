@@ -68,30 +68,6 @@ spec:
             - .spec.volumeClaimTemplates[].metadata.creationTimestamp
             - .spec.volumeClaimTemplates[].spec.volumeMode
             - .spec.volumeClaimTemplates[].status
-        # Le chart Cilium genere ses certificats TLS a chaque rendu Helm:
-        # le repo-server n'a pas de lookup cluster, donc la CA et les certs
-        # Hubble different a chaque template. Sans cette derogation, chaque
-        # sync remplacerait les secrets en place et declencherait une rotation
-        # de CA non maitrisee. Ils sont crees au premier install et doivent
-        # rester stables; on ignore uniquement leurs donnees.
-        - group: ""
-          kind: Secret
-          namespace: kube-system
-          name: cilium-ca
-          jsonPointers:
-            - /data
-        - group: ""
-          kind: Secret
-          namespace: kube-system
-          name: hubble-server-certs
-          jsonPointers:
-            - /data
-        - group: ""
-          kind: Secret
-          namespace: kube-system
-          name: hubble-relay-client-certs
-          jsonPointers:
-            - /data
       syncPolicy:
         automated:
           prune: true
