@@ -9,8 +9,10 @@ agent:
       podName: traefik-*
       program: traefik
   env:
+    # La collection crowdsecurity/whitelists n'existe plus dans le Hub:
+    # le parser whitelists est deja tire par les collections de base.
     - name: COLLECTIONS
-      value: "crowdsecurity/traefik crowdsecurity/base-http-scenarios crowdsecurity/whitelists"
+      value: "crowdsecurity/traefik crowdsecurity/base-http-scenarios"
   resources:
     requests:
       cpu: 50m
