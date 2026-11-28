@@ -23,6 +23,11 @@ spec:
     spec:
       serviceAccountName: holyarrs
       automountServiceAccountToken: false
+      # Kubernetes injecte HOLYARRS_PORT=tcp://<clusterIP>:6262 pour le
+      # Service homonyme. HolyArrs lit cette variable comme son port d'ecoute
+      # et refuse de demarrer. On coupe les service links et on fixe le port
+      # explicitement ci-dessous.
+      enableServiceLinks: false
       terminationGracePeriodSeconds: 30
       # L'image demarre normalement en root puis se relance en PUID:PGID.
       # On la lance directement en 65534 pour rester non-root et compatible
@@ -76,6 +81,8 @@ spec:
           env:
             - name: TZ
               value: Europe/Paris
+            - name: HOLYARRS_PORT
+              value: "6262"
             - name: HOLYARRS_UPDATE_CHECK
               value: "off"
             # Traefik est le seul ingress et ajoute X-Forwarded-For. Le CIDR
