@@ -1,0 +1,68 @@
+# Premier composant media avec une CiliumNetworkPolicy: les autres apps media
+# restent ouvertes. HolyArrs n'accepte que Traefik, le kubelet et les autres
+# pods media; il sort vers DNS, les services media et les APIs externes.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: holyarrs
+  namespace: media
+spec:
+  description: HolyArrs - UI via Traefik, integrations media et APIs externes
+  endpointSelector:
+    matchLabels:
+      app: holyarrs
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: traefik
+            app.kubernetes.io/name: traefik
+      toPorts:
+        - ports:
+            - port: "6262"
+              protocol: TCP
+    # Probes HTTP du kubelet.
+    - fromEntities:
+        - host
+      toPorts:
+        - ports:
+            - port: "6262"
+              protocol: TCP
+    # Ancienne API Seerr/Prowlarr/Bazarr/Unpackerr/Homepage si elle est activee.
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: media
+      toPorts:
+        - ports:
+            - port: "6262"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    # Prowlarr, qBittorrent, Plex, Sonarr/Radarr/Lidarr pour l'import.
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: media
+    # Metadata/artwork, trailers, alerts (Discord, Telegram, ntfy, Gotify,
+    # Pushover, webhook) et SMTP. Les sources passent par Prowlarr.
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "80"
+              protocol: TCP
+            - port: "25"
+              protocol: TCP
+            - port: "465"
+              protocol: TCP
+            - port: "587"
+              protocol: TCP

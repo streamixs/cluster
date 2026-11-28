@@ -1,0 +1,20 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: holyarrs
+  namespace: media
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    # Pas de forward-auth: HolyArrs a sa propre authentification (owner +
+    # invitations) et doit rester utilisable par les personnes invitees sans
+    # compte Pocket-ID. Le compte owner est cree au premier demarrage depuis
+    # le Secret SOPS, donc pas de fenetre "premier visiteur = owner".
+    # L'owner peut activer OIDC Pocket-ID dans Settings > Sign-in and security.
+    - match: Host(`holyarrs.streamixs.com`)
+      kind: Rule
+      services:
+        - name: holyarrs
+          port: 6262
+  tls: {}
