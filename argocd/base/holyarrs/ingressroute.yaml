@@ -14,6 +14,12 @@ spec:
     # L'owner peut activer OIDC Pocket-ID dans Settings > Sign-in and security.
     - match: Host(`holyarrs.streamixs.com`)
       kind: Rule
+      # Route canary du bouncer CrowdSec: les IP bannies sont bloquees avant
+      # l'authentification HolyArrs. Les autres routes ne sont pas encore
+      # protegees.
+      middlewares:
+        - name: crowdsec-bouncer
+          namespace: crowdsec
       services:
         - name: holyarrs
           port: 6262
