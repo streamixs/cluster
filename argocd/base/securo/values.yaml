@@ -90,3 +90,36 @@ config:
 
 mcpServer:
   enabled: false
+
+# --- Acces a la base CloudNativePG ----------------------------------------
+# Depuis le chart 0.23.0, chaque composant qui parle a la base expose
+# `extraEnv` (backend, celeryWorker, celeryBeat, migration). Ces entrees sont
+# rendues apres envFrom, donc elles ecrasent le ConfigMap et le Secret. On y
+# recompose DATABASE_URL a partir du Secret genere par CloudNativePG: le mot
+# de passe n'existe nulle part dans Git, meme chiffre.
+#
+# Ne pas remettre DATABASE_URL dans `securo-secret`: envFrom serait ecrase
+# par ces entrees, ce qui donnerait l'illusion qu'elle est utilisee.
+#
+# L'ancre YAML evite de recopier le bloc quatre fois; Helm resout les ancres
+# avant de rendre les valeurs. Le chart applique aussi ces variables a ses
+# init containers `wait-for-schema`, qui verifient le niveau de migration
+# avant de demarrer les nouveaux pods.
+backend:
+  extraEnv: &securo-db-env
+    - name: SECURO_DB_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: securo-db-app
+          key: password
+    - name: DATABASE_URL
+      value: postgresql+asyncpg://securo:$(SECURO_DB_PASSWORD)@securo-db-rw:5432/securo
+
+celeryWorker:
+  extraEnv: *securo-db-env
+
+celeryBeat:
+  extraEnv: *securo-db-env
+
+migration:
+  extraEnv: *securo-db-env
