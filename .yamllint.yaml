@@ -21,4 +21,5 @@ ignore: |
   argocd/base/hermes/secrets/hermes-secret.yaml
   argocd/base/holyarrs/secrets/holyarrs-secret.yaml
   argocd/base/securo/secrets/securo-db-credentials.yaml
+  argocd/apps/crowdsec/secrets/crowdsec-keys.yaml
   talos/prod/talsecret.sops.yaml

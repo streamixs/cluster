@@ -1,0 +1,73 @@
+# Base CNPG du LAPI CrowdSec. Comme pour Securo, fermer l'ingress sans
+# autoriser l'operateur CNPG rendrait la base ingerable.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: crowdsec-db
+  namespace: crowdsec
+spec:
+  description: Base CrowdSec joignable par le LAPI, l'operateur CNPG et Prometheus
+  endpointSelector:
+    matchLabels:
+      cnpg.io/cluster: crowdsec-db
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s-app: crowdsec
+            type: lapi
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+    # Replication et coordination entre les deux instances du cluster.
+    - fromEndpoints:
+        - matchLabels:
+            cnpg.io/cluster: crowdsec-db
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: cnpg-system
+      toPorts:
+        - ports:
+            - port: "8000"
+              protocol: TCP
+            - port: "5432"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: monitoring
+      toPorts:
+        - ports:
+            - port: "9187"
+              protocol: TCP
+    # Sondes kubelet locales.
+    - fromEntities:
+        - host
+      toPorts:
+        - ports:
+            - port: "8000"
+              protocol: TCP
+            - port: "5432"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toEndpoints:
+        - matchLabels:
+            cnpg.io/cluster: crowdsec-db
+    - toEntities:
+        - kube-apiserver

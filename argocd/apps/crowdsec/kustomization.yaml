@@ -1,0 +1,43 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: crowdsec
+
+resources:
+  - namespace.yaml
+  - postgres
+  - policies
+
+generators:
+  - generators/secret-generator.yaml
+
+helmCharts:
+  - name: crowdsec
+    namespace: crowdsec
+    releaseName: crowdsec
+    repo: https://crowdsecurity.github.io/helm-charts
+    version: 0.24.3
+    valuesFile: values.yaml
+    includeCRDs: false
+
+# Les Pods de test Helm n'ont pas de sens en GitOps: ArgoCD les appliquerait
+# comme des ressources ordinaires.
+patches:
+  - target:
+      kind: Pod
+      name: crowdsec-test-agent
+    patch: |
+      apiVersion: v1
+      kind: Pod
+      metadata:
+        name: crowdsec-test-agent
+      $patch: delete
+  - target:
+      kind: Pod
+      name: crowdsec-test-lapi-up
+    patch: |
+      apiVersion: v1
+      kind: Pod
+      metadata:
+        name: crowdsec-test-lapi-up
+      $patch: delete

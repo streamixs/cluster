@@ -1,0 +1,108 @@
+# CrowdSec Security Engine (detection) + console enrollment / blocklists.
+# Le bouncer Traefik est volontairement absent de cette phase: il sera ajoute
+# apres une periode d'observation, sur une route canary puis sur le reste.
+container_runtime: containerd
+
+agent:
+  acquisition:
+    - namespace: traefik
+      podName: traefik-*
+      program: traefik
+  env:
+    - name: COLLECTIONS
+      value: "crowdsecurity/traefik crowdsecurity/base-http-scenarios crowdsecurity/whitelists"
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+  metrics:
+    serviceMonitor:
+      enabled: true
+
+lapi:
+  replicas: 1
+  env:
+    - name: DB_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: crowdsec-db-app
+          key: password
+    # Cle d'enrollement CrowdSec Console, stockee chiffree avec SOPS.
+    # Vide au premier deploiement: l'engine demarre sans console, puis la cle
+    # est ajoutee et le pod LAPI est redemarre pour activer les blocklists.
+    - name: ENROLL_KEY
+      valueFrom:
+        secretKeyRef:
+          name: crowdsec-keys
+          key: ENROLL_KEY
+    - name: ENROLL_INSTANCE_NAME
+      value: "streamixs-prod"
+    - name: ENROLL_TAGS
+      value: "k8s prod"
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  metrics:
+    serviceMonitor:
+      enabled: true
+  persistentVolume:
+    data:
+      enabled: true
+      size: 1Gi
+      storageClassName: longhorn
+    config:
+      enabled: true
+      size: 100Mi
+      storageClassName: longhorn
+  extraInitContainers:
+    - name: wait-for-db
+      image: postgres:17-alpine
+      command: ["/bin/sh", "-c"]
+      args:
+        - >-
+          until pg_isready -h crowdsec-db-rw.crowdsec.svc.cluster.local
+          -p 5432 -U crowdsec; do echo "waiting for crowdsec-db"; sleep 2; done
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+            - ALL
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+
+config:
+  config.yaml.local: |
+    api:
+      client:
+        unregister_on_exit: true
+      server:
+        auto_registration:
+          enabled: true
+          token: "${REGISTRATION_TOKEN}"
+          allowed_ranges:
+            - "127.0.0.1/32"
+            - "10.0.0.0/8"
+    db_config:
+      type: postgresql
+      user: crowdsec
+      password: ${DB_PASSWORD}
+      db_name: crowdsec
+      host: crowdsec-db-rw.crowdsec.svc.cluster.local
+      port: 5432
+      flush:
+        bouncers_autodelete:
+          api_key: 1h
+        agents_autodelete:
+          login_password: 6h
+          cert: 6h
+
+appsec:
+  enabled: false

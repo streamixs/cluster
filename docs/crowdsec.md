@@ -1,0 +1,130 @@
+# CrowdSec
+
+CrowdSec analyse les logs Traefik et produit des decisions (bans) a partir de
+scenarios locaux et, apres enrolement, des blocklists communautaires.
+
+Le deploiement actuel est en **detection seule** : aucun bouncer n'est monte
+dans Traefik, donc rien n'est bloque pour l'instant. La phase 2 ajoute le
+middleware Traefik.
+
+## Architecture
+
+| Composant | Role |
+|---|---|
+| `crowdsec-agent` | DaemonSet, lit `/var/log` de l'hote et parse les logs Traefik |
+| `crowdsec-lapi` | Local API, decisions et enrolement Console |
+| `crowdsec-db` | Cluster CloudNativePG 2 instances, base `crowdsec` |
+| `crowdsec-service` | Service interne du LAPI, port `8080` |
+| `crowdsec-agent-service` | Metriques agent, port `6060` |
+
+Le namespace `crowdsec` est en PSS `privileged` : l'agent a besoin de monter
+`/var/log` en `hostPath` pour lire les logs des pods Traefik. Le LAPI et la
+base ne montent pas l'hote.
+
+Les NetworkPolicies limitent :
+
+- LAPI `8080` : agent CrowdSec, namespace `traefik` (phase bouncer), sondes
+  locales ;
+- LAPI `6060` et agent `6060` : Prometheus ;
+- base `5432` : LAPI, replication CNPG, operateur `cnpg-system` ;
+- sorties LAPI/agent : DNS, PostgreSQL, et Internet `443` pour le Console,
+  le Hub et les blocklists.
+
+## Secrets SOPS
+
+Le fichier `argocd/apps/crowdsec/secrets/crowdsec-keys.yaml` contient la cle
+d'enrolement Console. Il est chiffre avec SOPS et decrypte par KSOPS.
+
+Pour renseigner la cle :
+
+```bash
+SOPS_AGE_KEY_FILE=.config/age.agekey \
+  sops edit argocd/apps/crowdsec/secrets/crowdsec-keys.yaml
+```
+
+Remplacer `ENROLL_KEY: ""` par la clé copiée depuis
+<https://app.crowdsec.net>, puis commit + sync ArgoCD. Le pod LAPI doit être
+redémarré pour relire l'environnement :
+
+```bash
+kubectl -n crowdsec rollout restart deploy/crowdsec-lapi
+```
+
+Sans cle, l'engine demarre quand meme et detecte en local ; il ne s'enrole
+pas et ne recupere pas les blocklists.
+
+Le mot de passe PostgreSQL n'est pas dans Git : CloudNativePG genere le
+Secret `crowdsec-db-app` et le chart CrowdSec lit `DB_PASSWORD` dedans.
+
+## Verifier
+
+```bash
+kubectl -n crowdsec get pods
+kubectl -n crowdsec get cluster crowdsec-db
+
+# Etat de l'engine et des decisions
+kubectl -n crowdsec exec deploy/crowdsec-lapi -- cscli metrics
+kubectl -n crowdsec exec deploy/crowdsec-lapi -- cscli decisions list
+kubectl -n crowdsec exec deploy/crowdsec-lapi -- cscli alerts list
+
+# Console / blocklists (apres enrolement)
+kubectl -n crowdsec exec deploy/crowdsec-lapi -- cscli capi status
+kubectl -n crowdsec exec deploy/crowdsec-lapi -- cscli console status
+```
+
+Les logs de l'agent et du LAPI :
+
+```bash
+kubectl -n crowdsec logs ds/crowdsec-agent --tail=100
+kubectl -n crowdsec logs deploy/crowdsec-lapi --tail=100
+```
+
+Pour tester une decision sans bouncer (elle ne bloquera rien) :
+
+```bash
+kubectl -n crowdsec exec deploy/crowdsec-lapi -- \
+  cscli decisions add --ip 203.0.113.10 --duration 1h --reason test
+kubectl -n crowdsec exec deploy/crowdsec-lapi -- \
+  cscli decisions delete --ip 203.0.113.10
+```
+
+## Blocklists
+
+L'enrolement Console est necessaire pour les blocklists communautaires. Apres
+avoir ajoute `ENROLL_KEY` et redemarre le LAPI :
+
+1. verifier que l'engine apparait dans <https://app.crowdsec.net> ;
+2. activer les blocklists voulues dans la Console ;
+3. controler avec `cscli capi status` et `cscli decisions list`.
+
+Les decisions sont stockees dans PostgreSQL. Elles restent reconstructibles :
+la configuration et la cle d'enrolement sont dans Git/SOPS.
+
+## Phase 2 : bouncer Traefik
+
+Le bouncer n'est pas encore installe. Quand les detections auront ete
+observees quelques jours :
+
+1. ajouter le plugin communautaire
+   `maxlerebourg/crowdsec-bouncer-traefik-plugin` (version pinnée) dans les
+   valeurs Traefik ;
+2. monter le Secret `crowdsec-bouncer-key` dans le pod Traefik ;
+3. creer un Middleware `traefik.io/v1alpha1` en mode `stream` avec
+   `crowdsecLapiKeyFile` ;
+4. l'attacher d'abord a une route canary, puis aux IngressRoutes publiques.
+
+Le plugin est communautaire, pas first-party CrowdSec. Il doit etre teste sur
+une route non critique avant generalisation. Les IP privees sont couvertes par
+la collection `crowdsecurity/whitelists` ; les decisions doivent rester
+consultables et supprimables avec `cscli`.
+
+## Source IP
+
+Le DNS pointe directement sur l'IP publique de la box, sans proxy Cloudflare.
+Traefik voit donc la vraie IP cliente dans ses access logs, et CrowdSec
+travaille sur cette IP.
+
+Si un proxy ou Cloudflare est ajoute devant Traefik, il faudra configurer
+`forwardedHeaders.trustedIPs` cote Traefik et
+`forwardedHeadersTrustedIps` cote plugin, sinon toutes les requetes
+ressembleront a l'IP du proxy.

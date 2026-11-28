@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/postgresql.cnpg.io/cluster_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: crowdsec-db
+  namespace: crowdsec
+spec:
+  # Deux instances: le LAPI utilise le service -rw, le standby assure le
+  # failover. Les decisions CrowdSec restent reconstructibles, mais la base
+  # ne doit pas etre un point de perte pour le service.
+  instances: 2
+  monitoring:
+    enablePodMonitor: true
+  bootstrap:
+    initdb:
+      database: crowdsec
+      owner: crowdsec
+      # Pas de secret explicite: CloudNativePG genere crowdsec-db-app et son
+      # mot de passe. Le chart CrowdSec lit ce Secret pour DB_PASSWORD.
+  storage:
+    size: 5Gi
+    storageClass: longhorn
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 1000m
+      memory: 1Gi
