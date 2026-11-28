@@ -41,3 +41,27 @@ patches:
       metadata:
         name: crowdsec-test-lapi-up
       $patch: delete
+  # Le chart utilise `nc -z` sans timeout: sur certains noeuds le processus
+  # reste bloque apres la connexion et l'agent ne s'enregistre jamais.
+  # `-w 2` borne l'attente et permet a la boucle de reessayer.
+  - target:
+      kind: DaemonSet
+      name: crowdsec-agent
+    patch: |
+      apiVersion: apps/v1
+      kind: DaemonSet
+      metadata:
+        name: crowdsec-agent
+      spec:
+        template:
+          spec:
+            initContainers:
+              - name: wait-for-lapi-and-register
+                command:
+                  - sh
+                  - -c
+                  - >-
+                    until nc -z -w 2 "$LAPI_HOST" "$LAPI_PORT"; do echo waiting for lapi to start; sleep 5; done;
+                    ln -s /staging/etc/crowdsec /etc/crowdsec &&
+                    cscli lapi register --machine "$USERNAME" -u "$LAPI_URL" --token "$REGISTRATION_TOKEN" &&
+                    cp /etc/crowdsec/local_api_credentials.yaml /tmp_config/local_api_credentials.yaml
