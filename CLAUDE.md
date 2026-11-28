@@ -88,7 +88,7 @@ ArgoCD uses an **ApplicationSet** (`argocd/bootstrap/app-of-apps.yaml`) that aut
 
 ### Stack media (`argocd/apps/media`)
 
-12 composants, tous dans le namespace `media` :
+13 composants, tous dans le namespace `media` :
 - **qbittorrent** — downloader principal
 - **qbittorrent-seed** — instance dediee au seeding c411 (dossier NFS `seed-c411/`, port BT 30882)
 - **prowlarr** — indexer manager
@@ -99,6 +99,8 @@ ArgoCD uses an **ApplicationSet** (`argocd/bootstrap/app-of-apps.yaml`) that aut
 - **tautulli** — analytics Plex
 - **qui** — UI de gestion qBittorrent
 - **autobrr** — automation de releases
+- **holyarrs** — interface unique de requetes et gestion media, en test a
+  cote de la pile *arr ; import depuis Sonarr/Radarr/Lidarr/Prowlarr/qBittorrent
 
 ### Storage
 
@@ -177,6 +179,7 @@ Config yamllint dans `.yamllint.yaml`. Le fichier `argocd/base/cert-manager/issu
 - `docs/argocd-oidc.md` — OIDC Pocket-ID et RBAC ArgoCD
 - `docs/network-policies.md` — CiliumNetworkPolicy et PSS
 - `docs/inventory.md` — Nœuds, IPs, domaines, ports
+- `docs/holyarrs.md` — Exploitation HolyArrs : owner, OIDC, backups, import
 - `docs/scripts.md` — Rotation ArgoCD/SOPS
 - `TODO.md` — Backlog priorisé
 - `ROADMAP.md` — Vision et phases

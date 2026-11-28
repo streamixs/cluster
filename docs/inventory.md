@@ -73,6 +73,7 @@
 | `qui.streamixs.com` | Qui | forward-auth |
 | `tautulli.streamixs.com` | Tautulli | forward-auth |
 | `mixarr.streamixs.com` | Mixarr | forward-auth |
+| `holyarrs.streamixs.com` | HolyArrs | native (owner + invitations, OIDC Pocket-ID optionnel) |
 
 ## Ports notables
 
@@ -82,6 +83,7 @@
 - Plex : 32400 (NodePort, bypass Traefik).
 - ArgoCD server : 80/443 (HTTP interne, `server.insecure: true`).
 - oauth2-proxy : 4180 (auth), 44180 (metrics).
+- HolyArrs : 6262 (ClusterIP, exposé via Traefik).
 
 ## Secrets
 
@@ -91,6 +93,7 @@
 | Secrets SOPS | fichiers `*.sops.yaml` et `*/secrets/*.yaml` |
 | State Terraform | `terraform/terraform.tfstate` (local, contient des secrets) |
 | Client secret OIDC ArgoCD | `.config/argocd-oidc-secret` (gitignored) + state Terraform |
+| Mot de passe owner HolyArrs | `argocd/base/holyarrs/secrets/holyarrs-secret.yaml` (SOPS) |
 | Secrets Talos | `talos/prod/talsecret.sops.yaml` (chiffré) |
 
 ## Vérifications

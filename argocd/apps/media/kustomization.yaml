@@ -18,3 +18,4 @@ resources:
   - ../../base/qui
   - ../../base/qbittorrent-seed
   - ../../base/autobrr
+  - ../../base/holyarrs

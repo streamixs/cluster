@@ -24,6 +24,13 @@ Si une app utilise un nouveau dépôt, ajouter son domaine dans la règle
 `toFQDNs` du `argocd-repo-server`, puis l'URL dans les `sourceRepos` de
 `argocd/projects/platform.yaml`.
 
+### HolyArrs (`media`)
+
+`argocd/base/holyarrs/policies.yaml` est la première policy du namespace
+`media`. Elle n'autorise en ingress que Traefik, le kubelet et les autres pods
+`media` ; en egress, DNS, le namespace `media` et les ports 80/443/25/465/587
+vers l'extérieur. Les autres apps `media` restent sans policy.
+
 ### Limites
 
 `kubectl port-forward` passe par le kubelet et ne traverse pas le datapath

@@ -16,3 +16,4 @@ resources:
   - tautulli-pvc.yaml
   - qui-pvc.yaml
   - autobrr-pvc.yaml
+  - holyarrs-pvc.yaml
