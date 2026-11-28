@@ -9,6 +9,9 @@ spec:
   routes:
     - match: Host(`argocd.streamixs.com`)
       kind: Rule
+      middlewares:
+        - name: crowdsec-bouncer
+          namespace: crowdsec
       services:
         - name: argocd-server
           port: 80

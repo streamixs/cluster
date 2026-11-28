@@ -33,6 +33,8 @@ spec:
     - match: Host(`truenas.streamixs.com`)
       kind: Rule
       middlewares:
+        - name: crowdsec-bouncer
+          namespace: crowdsec
         - name: forward-auth
           namespace: auth
       services:

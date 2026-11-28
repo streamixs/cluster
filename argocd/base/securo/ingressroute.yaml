@@ -12,6 +12,9 @@ spec:
     # separement doublerait la surface sans rien apporter.
     - match: Host(`securo.streamixs.com`)
       kind: Rule
+      middlewares:
+        - name: crowdsec-bouncer
+          namespace: crowdsec
       services:
         - name: securo-frontend
           port: 3000
