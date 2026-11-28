@@ -54,13 +54,19 @@ spec:
           kind: CustomResourceDefinition
           jsonPointers:
             - /spec/preserveUnknownFields
-        # Le status imbrique des volumeClaimTemplates d'un StatefulSet n'est
-        # pas retire par la normalisation d'ArgoCD: le PVC template reste
-        # Pending et l'Application parait OutOfSync en permanence. Ce champ
-        # est read-only, l'ignorer ne masque aucun changement de spec.
+        # Avec ServerSideApply, ArgoCD predit localement le resultat du merge
+        # et se trompe sur les champs que l'API server ajoute aux
+        # volumeClaimTemplates d'un StatefulSet: apiVersion, kind,
+        # creationTimestamp, volumeMode et le status imbrique. Ces champs
+        # sont read-only ou defaultes; les ignorer ne masque aucun changement
+        # de spec (taille, storageClass, etc.).
         - group: apps
           kind: StatefulSet
           jqPathExpressions:
+            - .spec.volumeClaimTemplates[].apiVersion
+            - .spec.volumeClaimTemplates[].kind
+            - .spec.volumeClaimTemplates[].metadata.creationTimestamp
+            - .spec.volumeClaimTemplates[].spec.volumeMode
             - .spec.volumeClaimTemplates[].status
       syncPolicy:
         automated:
