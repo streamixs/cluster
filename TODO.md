@@ -6,18 +6,21 @@
 ## P0 — Sécurité et données
 
 - [x] **Backups CNPG** : `barmanObjectStore` + `ScheduledBackup` vers MinIO,
-      rétention 14 j. Test de restore à faire.
+      rétention 14 j. Restore testé (37 441 assets).
 - [x] **Backups Longhorn** : backup target S3 + `RecurringJob critical-daily`
-      (Hermes, attachments Securo), rétention 7 j. Test de restore à faire.
+      (Hermes, attachments Securo), rétention 7 j. Restore testé (17 263
+      fichiers).
 - [x] **Backups etcd** : CronJob `talos-backup` quotidien, zstd + age,
-      rétention 14 j, certificat Talos limité `os:etcd:backup`.
-- [ ] **Tests de restore** : CNPG, Longhorn et etcd sur un cluster/namespace
-      scratch.
+      rétention 14 j, certificat Talos limité `os:etcd:backup`. Snapshot
+      chiffré/uploadé testé.
+- [x] **Tests de restore** : CNPG et Longhorn validés. Restore etcd sur un
+      cluster jetable encore à faire.
 - [ ] **Copie offsite** des backups critiques : le silo est sur le même hôte
       Proxmox que TrueNAS.
 - [ ] **Clé age** : copie offline dans un gestionnaire de mots de passe.
 - [ ] **Snapshots TrueNAS** : ZFS + réplication pour `/mnt/data/photos` et
       `/mnt/data/media`.
+- [ ] **Restreindre la policy MinIO** au seul bucket `streamixs-backups`.
 - [x] **Alertmanager** : receiver Telegram + Watchdog, token SOPS et `chat_id`
       renseignés, URLs publiques via `externalUrl`. Vérifié par alerte de test.
 - [x] **Grafana** : `adminPassword: changeme` supprimé, Secret SOPS
