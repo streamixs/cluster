@@ -82,3 +82,10 @@ spec:
     # l'operateur ne le voit jamais devenir pret.
     - toEntities:
         - kube-apiserver
+    # Backups CNPG (barmanObjectStore) et WAL archiving vers le silo MinIO.
+    - toCIDR:
+        - 192.168.1.7/32
+      toPorts:
+        - ports:
+            - port: "9000"
+              protocol: TCP
