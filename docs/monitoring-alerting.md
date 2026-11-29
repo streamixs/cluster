@@ -231,7 +231,7 @@ kubectl --kubeconfig ~/.talos/kubeconfig-prod -n cnpg-system \
 ### Backups
 
 Les alertes `CNPGBackupTooOld`, `CNPGLastBackupFailed`,
-`LonghornBackupTargetUnavailable`, `EtcdBackupJobFailed` et `EtcdBackupStale`
+`LonghornBackupFailed`, `EtcdBackupJobFailed` et `EtcdBackupStale`
 couvrent les trois mécanismes.
 
 ```bash

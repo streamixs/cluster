@@ -125,17 +125,18 @@ spec:
               sur {{ $labels.node }} (seuil 95%).
             runbook_url: "https://github.com/streamixs/cluster/blob/main/docs/monitoring-alerting.md#longhorn"
 
-        - alert: LonghornBackupTargetUnavailable
+        - alert: LonghornBackupFailed
           expr: |
-            longhorn_backup_target_available == 0
+            longhorn_backup_state == 4
           for: 15m
           labels:
             severity: critical
             component: longhorn
           annotations:
-            summary: "Backup target Longhorn indisponible"
+            summary: "Backup Longhorn en echec"
             description: >-
-              Le backup target S3 de Longhorn est indisponible depuis 15 min.
+              Le backup {{ $labels.backup }} du volume {{ $labels.volume }}
+              est en erreur depuis 15 min.
             runbook_url: "https://github.com/streamixs/cluster/blob/main/docs/backup-restore.md#longhorn"
 
     - name: node-disk
