@@ -7,11 +7,27 @@ externe au cluster (silo Proxmox) :
 
 | Donnée | Mécanisme | Fréquence | Rétention | État |
 |---|---|---|---|---|
-| DB Immich | CNPG `barmanObjectStore` | quotidien 02:30 + WAL continu | 14 j | automatisé |
-| DB Securo | CNPG `barmanObjectStore` | quotidien 03:00 + WAL continu | 14 j | automatisé |
-| `hermes-data` | Longhorn `RecurringJob` | quotidien 03:00 | 7 backups | automatisé |
-| `securo-attachments` | Longhorn `RecurringJob` | quotidien 03:00 | 7 backups | automatisé |
-| etcd | `talos-backup` CronJob | quotidien 03:30 | 14 j | automatisé |
+| DB Immich | CNPG `barmanObjectStore` | quotidien 02:30 + WAL continu | 14 j | automatisé, testé |
+| DB Securo | CNPG `barmanObjectStore` | quotidien 03:00 + WAL continu | 14 j | automatisé, testé |
+| `hermes-data` | Longhorn `RecurringJob` | quotidien 03:00 | 7 backups | automatisé, testé |
+| `securo-attachments` | Longhorn `RecurringJob` | quotidien 03:00 | 7 backups | automatisé, testé |
+| etcd | `talos-backup` CronJob | quotidien 03:30 | 14 j | automatisé, testé |
+
+### Tests effectués (2026-11-30)
+
+- **etcd** : snapshot 69 210 144 octets, chiffré age + compressé zstd
+  (8 185 995 octets), déchiffrement et `zstd -t` OK.
+- **CNPG** : backups `immich-db` et `securo-db` complétés ; restore Immich dans
+  un namespace scratch : 86 tables, 37 441 assets, 2 users, 4 albums et
+  2 961 persons.
+- **Longhorn** : backup + restore de `hermes-data` : 17 263 fichiers,
+  `.env` et `.hermes` présents. `securo-attachments` est vide (seulement
+  `lost+found`), le restore est donc trivial.
+- **Securo** : la CiliumNetworkPolicy `securo-db` autorise désormais
+  `192.168.1.7:9000` ; le WAL archiving est repassé au vert et le backup a
+  terminé en 21 s.
+- **Reste à faire** : restore etcd sur un cluster jetable, copie offsite,
+  snapshots TrueNAS, clé age offline.
 | Photos / médias NFS | snapshots TrueNAS | à définir | à définir | **non couvert** |
 | Configs Plex / *arr | non sauvegardées | — | — | reconstruisibles |
 | Prometheus / Loki | non sauvegardés | — | — | métriques/logs |
@@ -78,6 +94,10 @@ Chaque cluster (`immich-db`, `securo-db`) a :
 Le WAL est archivé en continu, ce qui permet une restauration à un instant
 précis dans la fenêtre de rétention.
 
+> Securo a une CiliumNetworkPolicy `securo-db` : elle doit autoriser l’egress
+> vers MinIO (`192.168.1.7:9000`), sinon le WAL archiving et barman échouent en
+> `Connect timeout`.
+
 ### Longhorn
 
 - Backup target : `s3://streamixs-backups@us-east-1/longhorn`.
@@ -126,6 +146,10 @@ Lister les objets MinIO avec `mc` ou la console :
 mc alias set silo http://192.168.1.7:9000 "$MINIO_ACCESS_KEY" "$MINIO_SECRET_KEY"
 mc ls --recursive silo/streamixs-backups
 ```
+
+Les alertes `CNPGBackupTooOld`, `CNPGLastBackupFailed`,
+`LonghornBackupFailed`, `EtcdBackupJobFailed` et `EtcdBackupStale` couvrent
+les échecs et les retards de backup.
 
 ## Restore CNPG
 
@@ -183,8 +207,35 @@ Depuis l’UI Longhorn :
 3. monter le PVC dans un pod de test et vérifier les fichiers.
 
 En GitOps, on peut créer une StorageClass temporaire avec
-`fromBackup: s3://streamixs-backups@us-east-1/longhorn?backup=<backup>` puis
-un PVC qui l’utilise. Ne pas réutiliser le PVC de prod.
+`fromBackup` puis un PVC qui l’utilise :
+
+```yaml
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: longhorn-restore-test
+provisioner: driver.longhorn.io
+parameters:
+  numberOfReplicas: "2"
+  staleReplicaTimeout: "30"
+  fromBackup: "s3://streamixs-backups@us-east-1/longhorn?backup=<backup>&volume=<volume>"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: hermes-restore
+  namespace: restore-test
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: longhorn-restore-test
+  resources:
+    requests:
+      storage: 10Gi
+```
+
+Le PVC restore doit avoir une taille au moins égale à celle du volume
+d’origine. Monter le PVC dans un pod de test et vérifier les fichiers avant
+de supprimer le namespace et la StorageClass.
 
 ## Restore etcd
 
