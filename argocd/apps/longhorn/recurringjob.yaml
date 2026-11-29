@@ -4,6 +4,8 @@ metadata:
   name: critical-daily
   namespace: longhorn-system
 spec:
+  # Longhorn exige spec.name non vide, meme si metadata.name est present.
+  name: critical-daily
   # Les PVC critiques portent le label
   # recurring-job.longhorn.io/critical-daily=enabled.
   cron: "0 3 * * *"
