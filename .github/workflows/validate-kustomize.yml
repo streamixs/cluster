@@ -5,6 +5,10 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - "**/*.md"
+      - "LICENSE"
+      - ".gitignore"
 
 permissions:
   contents: read
@@ -49,6 +53,14 @@ jobs:
         app: ${{ fromJson(needs.discover.outputs.apps) }}
     steps:
       - uses: actions/checkout@v7
+
+      - name: Cache Helm charts
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/helm
+          key: helm-${{ runner.os }}-${{ hashFiles('argocd/**/kustomization.yaml') }}
+          restore-keys: |
+            helm-${{ runner.os }}-
 
       - name: Install Helm
         uses: azure/setup-helm@v5

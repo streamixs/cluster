@@ -19,9 +19,14 @@ maintenir un second cluster permanent.
   majorité des CRDs sont validés.
 - `Pluto` sur chaque manifest rendu, cible Kubernetes 1.35.3 : échec sur une
   API dépréciée ou supprimée.
-- `terraform fmt -check`, `terraform init -backend=false`, `terraform validate`.
+- `terraform fmt -check`, `terraform init -backend=false`, `terraform validate`
+  avec Terraform 1.17.2 et un cache de providers.
 - `gitleaks` sur l'historique.
 - Job agrégé `all-kustomize`, utilisable comme check requis.
+
+Les workflows `validate-*` sont ignorés sur un push `main` qui ne touche que
+de la documentation (`paths-ignore`). Les pull requests continuent d'exécuter
+tous les checks requis.
 
 ## Angles morts connus
 
