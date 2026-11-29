@@ -58,9 +58,9 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.cache/helm
-          key: helm-${{ runner.os }}-${{ hashFiles('argocd/**/kustomization.yaml') }}
+          key: helm-${{ runner.os }}-${{ matrix.app }}-${{ hashFiles('argocd/**/kustomization.yaml') }}
           restore-keys: |
-            helm-${{ runner.os }}-
+            helm-${{ runner.os }}-${{ matrix.app }}-
 
       - name: Install Helm
         uses: azure/setup-helm@v5
