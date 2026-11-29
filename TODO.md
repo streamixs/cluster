@@ -41,7 +41,10 @@
 - [x] **Pluto** pour les APIs dépréciées : exécuté sur chaque manifest rendu,
       cible Kubernetes 1.35.3.
 - [x] **Kubernetes version CI** : passée à `1.35.3`.
-- [x] **Terraform CI** : `fmt -check`, `init -backend=false`, `validate`.
+- [x] **Terraform CI** : `fmt -check`, `init -backend=false`, `validate`,
+      Terraform 1.17.2.
+- [x] **CI : cache Terraform/Helm/npm** et `paths-ignore` sur les push
+      docs-only.
 - [x] **Actionlint + shellcheck + renovate-config-validator** : workflow
       `validate-lint.yml`, versions épinglées.
 - [ ] **Actions GitHub épinglées par SHA**.
