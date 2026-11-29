@@ -38,10 +38,12 @@
 - [x] **Kubeconform + schémas CRD** (Traefik, Cilium, CNPG, Longhorn,
       cert-manager, monitoring). Certains CRDs restent `skipped` faute de
       schéma, mais les types core et la majorité des CRDs sont validés.
-- [ ] **Pluto** pour les APIs dépréciées.
+- [x] **Pluto** pour les APIs dépréciées : exécuté sur chaque manifest rendu,
+      cible Kubernetes 1.35.3.
 - [x] **Kubernetes version CI** : passée à `1.35.3`.
 - [x] **Terraform CI** : `fmt -check`, `init -backend=false`, `validate`.
-- [ ] **Actionlint + shellcheck + renovate-config-validator**.
+- [x] **Actionlint + shellcheck + renovate-config-validator** : workflow
+      `validate-lint.yml`, versions épinglées.
 - [ ] **Actions GitHub épinglées par SHA**.
 - [x] **Validation AppProject / sources Helm** : `check-appproject.sh`.
 - [x] **`make validate`** : reproduire la CI en local.
