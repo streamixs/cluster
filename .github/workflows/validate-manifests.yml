@@ -26,6 +26,8 @@ jobs:
         run: pip install --disable-pip-version-check --no-cache-dir yamllint
       - name: Run yamllint on cluster
         run: yamllint -c .yamllint.yaml .
+      - name: Check AppProject destinations and Helm sources
+        run: ./scripts/ci/check-appproject.sh
 
   sops:
     name: SOPS check

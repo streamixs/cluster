@@ -7,6 +7,8 @@ maintenir un second cluster permanent.
 
 - `yamllint` sur le repo.
 - `SOPS check` : les fichiers de secrets suivis sont bien chiffrés.
+- `check-appproject.sh` : chaque app a une destination dans `platform.yaml`
+  et chaque repo Helm des kustomizations est dans `sourceRepos`.
 - Rendu de **toutes** les apps via `scripts/ci/render-app.sh` :
   `media`, `cert-manager`, `hermes`, `securo`, `traefik-forward-auth` inclus.
 - `kubeconform` sur les manifests rendus, avec les schémas core + CRD Datree.
@@ -30,6 +32,16 @@ La branch protection est active : les checks requis bloquent un merge sur
 Ces points sont suivis dans `TODO.md`.
 
 ## Vérifications locales
+
+### Validation complète
+
+```bash
+make validate
+```
+
+Reproduit `yamllint`, `check-sops`, `check-appproject`, le rendu Kustomize,
+`kubeconform` et `terraform fmt/init/validate`. Prérequis : `yamllint`,
+`kustomize`, `kubeconform`, `terraform`, `python3` avec PyYAML.
 
 ### YAML
 

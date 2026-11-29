@@ -43,10 +43,11 @@
 - [x] **Terraform CI** : `fmt -check`, `init -backend=false`, `validate`.
 - [ ] **Actionlint + shellcheck + renovate-config-validator**.
 - [ ] **Actions GitHub épinglées par SHA**.
+- [x] **Validation AppProject / sources Helm** : `check-appproject.sh`.
+- [x] **`make validate`** : reproduire la CI en local.
 - [x] **Branch protection `main`** : PR obligatoire, checks requis,
       branche à jour, pas de force push, squash only.
 - [x] **Job CI agrégé** `all-kustomize` à exiger dans la protection.
-- [ ] **`make validate`** : reproduire la CI en local.
 - [ ] **PR template** : checklist validation, backup, rollback.
 - [x] **Désactiver l'auto-merge Renovate** et documenter le merge manuel.
 - [ ] **Sync manuelle / sync windows** pour Cilium, Longhorn, CNPG,
