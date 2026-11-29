@@ -24,7 +24,8 @@
 - ruleset `main` **actif** :
   - PR obligatoire,
   - checks requis : `YAML lint`, `SOPS check`, `Detect secrets`,
-    `all-kustomize`, `Terraform validate`,
+    `all-kustomize`, `Terraform validate`, `Actionlint + ShellCheck`,
+    `Renovate config`,
   - pas de force push ni suppression,
   - historique linéaire,
   - squash uniquement, avec titre de PR.

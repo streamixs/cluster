@@ -9,19 +9,22 @@ maintenir un second cluster permanent.
 - `SOPS check` : les fichiers de secrets suivis sont bien chiffrés.
 - `check-appproject.sh` : chaque app a une destination dans `platform.yaml`
   et chaque repo Helm des kustomizations est dans `sourceRepos`.
+- `actionlint` sur les workflows GitHub Actions.
+- `shellcheck` sur les scripts shell suivis (`git ls-files '*.sh'`).
+- `renovate-config-validator` sur `.github/renovate.json5`.
 - Rendu de **toutes** les apps via `scripts/ci/render-app.sh` :
   `media`, `cert-manager`, `hermes`, `securo`, `traefik-forward-auth` inclus.
 - `kubeconform` sur les manifests rendus, avec les schémas core + CRD Datree.
   Certains CRDs restent `skipped` faute de schéma, mais les types core et la
   majorité des CRDs sont validés.
+- `Pluto` sur chaque manifest rendu, cible Kubernetes 1.35.3 : échec sur une
+  API dépréciée ou supprimée.
 - `terraform fmt -check`, `terraform init -backend=false`, `terraform validate`.
 - `gitleaks` sur l'historique.
 - Job agrégé `all-kustomize`, utilisable comme check requis.
 
 ## Angles morts connus
 
-- `Pluto` n'est pas encore exécuté.
-- `actionlint`, `shellcheck` et `renovate-config-validator` ne sont pas dans la CI.
 - Talos n'est pas validé en CI.
 - Aucun test d'admission réel (kind/k3d) n'est exécuté.
 - Les actions GitHub ne sont pas encore épinglées par SHA.
@@ -39,9 +42,22 @@ Ces points sont suivis dans `TODO.md`.
 make validate
 ```
 
-Reproduit `yamllint`, `check-sops`, `check-appproject`, le rendu Kustomize,
-`kubeconform` et `terraform fmt/init/validate`. Prérequis : `yamllint`,
-`kustomize`, `kubeconform`, `terraform`, `python3` avec PyYAML.
+Reproduit `actionlint`, `shellcheck`, `renovate-config-validator`, `yamllint`,
+`check-sops`, `check-appproject`, le rendu Kustomize, `kubeconform`, `pluto`
+et `terraform fmt/init/validate`. Prérequis : `actionlint`, `shellcheck`,
+`pluto`, `yamllint`, `kustomize`, `helm`, `kubeconform`, `terraform`,
+`node`/`npx`, `python3` avec PyYAML.
+
+### Workflows, scripts et Renovate
+
+```bash
+actionlint
+shellcheck -x -S warning $(git ls-files '*.sh')
+npx --yes --package renovate@45.4.0 renovate-config-validator .github/renovate.json5
+```
+
+Les versions d'`actionlint`, `shellcheck` et `renovate` sont épinglées dans
+`.github/workflows/validate-lint.yml`.
 
 ### YAML
 

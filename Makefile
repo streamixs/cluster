@@ -3,6 +3,7 @@ TALOS_DIR := talos/$(ENV)
 TF_DIR := terraform
 TALOS_VERSION ?= v1.12.6
 K8S_VERSION   ?= v1.35.3
+RENOVATE_VERSION ?= 45.4.0
 
 # Un seul environnement permanent: la prod. Le lab de test est jetable
 # (kind/k3d) et ne passe jamais par ce Makefile.
@@ -147,14 +148,23 @@ endif
 # Operations
 # ============================================================
 
-validate: ## Reproduire la CI en local (lint, rendu, kubeconform, terraform)
+validate: ## Reproduire la CI en local (lint, rendu, kubeconform, pluto, terraform)
+	@echo "==> Actionlint"
+	actionlint -color
+	@echo "==> ShellCheck"
+	@set -e; \
+	files=$$(git ls-files '*.sh'); \
+	test -z "$$files" || shellcheck -x -S warning $$files
+	@echo "==> Renovate"
+	npx --yes --package renovate@$(RENOVATE_VERSION) \
+		renovate-config-validator .github/renovate.json5
 	@echo "==> yamllint"
 	yamllint -c .yamllint.yaml .
 	@echo "==> SOPS"
 	./scripts/ci/check-sops.sh
 	@echo "==> AppProject et sources Helm"
 	./scripts/ci/check-appproject.sh
-	@echo "==> Rendu Kustomize + kubeconform"
+	@echo "==> Rendu Kustomize + kubeconform + pluto"
 	@python3 -c 'import yaml' 2>/dev/null || { echo "ERREUR: PyYAML manquant (pip install PyYAML)"; exit 1; }
 	@set -e; \
 	for app in $$(ls -d argocd/apps/*/ | xargs -n1 basename | sort); do \
@@ -164,6 +174,8 @@ validate: ## Reproduire la CI en local (lint, rendu, kubeconform, terraform)
 			-schema-location default \
 			-schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
 			-ignore-missing-schemas "/tmp/$${app}-rendered.yaml"; \
+		pluto detect "/tmp/$${app}-rendered.yaml" \
+			--target-versions k8s=$(K8S_VERSION) -o wide; \
 	done
 	@echo "==> Terraform"
 	terraform -chdir=$(TF_DIR) fmt -check -recursive
