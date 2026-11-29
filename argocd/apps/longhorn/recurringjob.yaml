@@ -1,0 +1,14 @@
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: critical-daily
+  namespace: longhorn-system
+spec:
+  # Les PVC critiques portent le label
+  # recurring-job.longhorn.io/critical-daily=enabled.
+  cron: "0 3 * * *"
+  task: backup
+  retain: 7
+  concurrency: 1
+  labels:
+    backup.streamixs.com/tier: critical

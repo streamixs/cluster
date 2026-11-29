@@ -36,12 +36,14 @@
 | Photos Immich | NFS | `192.168.1.10:/mnt/data/photos` (2 Ti, RWX) |
 | Configs apps | Longhorn | PVC RWO, 2 réplicas |
 | DB Immich / Securo | Longhorn via CNPG | PVC RWO |
+| Backups critiques | MinIO (silo) | `192.168.1.7:9000`, bucket `streamixs-backups`, 48 Go extensible |
 
 ## Services externes
 
 | Service | IP | Port |
 |---|---|---|
 | TrueNAS | `192.168.1.10` | 80 |
+| Silo MinIO (backups) | `192.168.1.7` | 9000 API, 9001 UI |
 | Pocket-ID | `192.168.1.4` | 1411 |
 | Home Assistant | `192.168.1.21` | 8123 |
 | Ollama (VM Proxmox) | `192.168.1.22` | 11434 |
@@ -90,6 +92,7 @@
 | Secret | Emplacement |
 |---|---|
 | Clé age | `.config/age.agekey` (gitignored, à sauvegarder offline) |
+| Credentials MinIO backups | `.config/minio-backup.env` (gitignored) + Secrets SOPS |
 | Secrets SOPS | fichiers `*.sops.yaml` et `*/secrets/*.yaml` |
 | State Terraform | `terraform/terraform.tfstate` (local, contient des secrets) |
 | Client secret OIDC ArgoCD | `.config/argocd-oidc-secret` (gitignored) + state Terraform |

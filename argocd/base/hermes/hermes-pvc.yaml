@@ -6,6 +6,10 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: hermes-data
+  labels:
+    # Longhorn synchronise ces labels du PVC vers le volume.
+    recurring-job.longhorn.io/source: "enabled"
+    recurring-job.longhorn.io/critical-daily: "enabled"
 spec:
   accessModes:
     - ReadWriteOnce

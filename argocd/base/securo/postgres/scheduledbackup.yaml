@@ -1,0 +1,13 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: securo-db-daily
+  namespace: securo
+spec:
+  # CNPG utilise un cron a 6 champs (secondes en premier).
+  schedule: "0 0 3 * * *"
+  backupOwnerReference: cluster
+  method: barmanObjectStore
+  immediate: true
+  cluster:
+    name: securo-db

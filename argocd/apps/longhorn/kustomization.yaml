@@ -5,6 +5,10 @@ namespace: longhorn-system
 
 resources:
   - namespace.yaml
+  - recurringjob.yaml
+
+generators:
+  - secret-generator.yaml
 
 helmCharts:
   - name: longhorn

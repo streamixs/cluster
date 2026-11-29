@@ -1,0 +1,157 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: etcd-snapshot
+  labels:
+    app.kubernetes.io/name: etcd-snapshot
+spec:
+  schedule: "30 3 * * *"
+  timeZone: Europe/Paris
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 900
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: etcd-snapshot
+        spec:
+          restartPolicy: OnFailure
+          automountServiceAccountToken: false
+          initContainers:
+            # Retention cote objet : talos-backup ne supprime pas les anciens
+            # snapshots, on garde 14 jours via rclone.
+            - name: cleanup
+              image: rclone/rclone:1.71.2
+              imagePullPolicy: IfNotPresent
+              workingDir: /tmp
+              command:
+                - sh
+                - -c
+                - |
+                  set -eu
+                  rclone delete "silo:${MINIO_BUCKET}/etcd/" \
+                    --min-age 14d --s3-no-check-bucket || true
+              env:
+                - name: HOME
+                  value: /tmp
+                - name: RCLONE_CONFIG_SILO_TYPE
+                  value: s3
+                - name: RCLONE_CONFIG_SILO_PROVIDER
+                  value: Minio
+                - name: RCLONE_CONFIG_SILO_ENDPOINT
+                  valueFrom:
+                    secretKeyRef:
+                      name: minio-backup-credentials
+                      key: MINIO_ENDPOINT
+                - name: RCLONE_CONFIG_SILO_ACCESS_KEY_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: minio-backup-credentials
+                      key: MINIO_ACCESS_KEY
+                - name: RCLONE_CONFIG_SILO_SECRET_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: minio-backup-credentials
+                      key: MINIO_SECRET_KEY
+                - name: RCLONE_CONFIG_SILO_REGION
+                  valueFrom:
+                    secretKeyRef:
+                      name: minio-backup-credentials
+                      key: MINIO_REGION
+                - name: MINIO_BUCKET
+                  valueFrom:
+                    secretKeyRef:
+                      name: minio-backup-credentials
+                      key: MINIO_BUCKET
+              securityContext:
+                runAsUser: 1000
+                runAsGroup: 1000
+                runAsNonRoot: true
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+                seccompProfile:
+                  type: RuntimeDefault
+              volumeMounts:
+                - name: tmp
+                  mountPath: /tmp
+          containers:
+            - name: talos-backup
+              image: ghcr.io/siderolabs/talos-backup:v0.1.0
+              imagePullPolicy: IfNotPresent
+              workingDir: /tmp
+              command:
+                - /talos-backup
+              env:
+                - name: TALOSCONFIG
+                  value: /.talos/config
+                - name: AWS_ACCESS_KEY_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: minio-backup-credentials
+                      key: MINIO_ACCESS_KEY
+                - name: AWS_SECRET_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: minio-backup-credentials
+                      key: MINIO_SECRET_KEY
+                - name: AWS_REGION
+                  valueFrom:
+                    secretKeyRef:
+                      name: minio-backup-credentials
+                      key: MINIO_REGION
+                - name: CUSTOM_S3_ENDPOINT
+                  valueFrom:
+                    secretKeyRef:
+                      name: minio-backup-credentials
+                      key: MINIO_ENDPOINT
+                - name: USE_PATH_STYLE
+                  value: "true"
+                - name: BUCKET
+                  valueFrom:
+                    secretKeyRef:
+                      name: minio-backup-credentials
+                      key: MINIO_BUCKET
+                - name: S3_PREFIX
+                  value: etcd
+                - name: CLUSTER_NAME
+                  value: prod
+                - name: ENABLE_COMPRESSION
+                  value: "true"
+                - name: AGE_RECIPIENT_PUBLIC_KEY
+                  valueFrom:
+                    configMapKeyRef:
+                      name: etcd-snapshot-config
+                      key: AGE_RECIPIENT
+              securityContext:
+                runAsUser: 1000
+                runAsGroup: 1000
+                runAsNonRoot: true
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+                seccompProfile:
+                  type: RuntimeDefault
+              volumeMounts:
+                - name: tmp
+                  mountPath: /tmp
+                - name: talosconfig
+                  mountPath: /.talos
+                  readOnly: true
+          volumes:
+            - name: tmp
+              emptyDir: {}
+            - name: talosconfig
+              secret:
+                secretName: etcd-backup-talosconfig
+                defaultMode: 0444
+                items:
+                  - key: config
+                    path: config

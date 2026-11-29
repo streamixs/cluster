@@ -9,6 +9,26 @@ spec:
   monitoring:
     # PodMonitor cree par l'operateur pour les metriques PostgreSQL.
     enablePodMonitor: true
+  backup:
+    retentionPolicy: "14d"
+    barmanObjectStore:
+      destinationPath: s3://streamixs-backups/cnpg
+      serverName: immich-db
+      endpointURL: http://192.168.1.7:9000
+      s3Credentials:
+        accessKeyId:
+          name: minio-backup-credentials
+          key: ACCESS_KEY_ID
+        secretAccessKey:
+          name: minio-backup-credentials
+          key: SECRET_ACCESS_KEY
+        region:
+          name: minio-backup-credentials
+          key: AWS_REGION
+      wal:
+        compression: gzip
+      data:
+        compression: gzip
   imageName: tensorchord/cloudnative-vectorchord:17
   postgresql:
     shared_preload_libraries:
