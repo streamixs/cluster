@@ -147,6 +147,30 @@ endif
 # Operations
 # ============================================================
 
+validate: ## Reproduire la CI en local (lint, rendu, kubeconform, terraform)
+	@echo "==> yamllint"
+	yamllint -c .yamllint.yaml .
+	@echo "==> SOPS"
+	./scripts/ci/check-sops.sh
+	@echo "==> AppProject et sources Helm"
+	./scripts/ci/check-appproject.sh
+	@echo "==> Rendu Kustomize + kubeconform"
+	@python3 -c 'import yaml' 2>/dev/null || { echo "ERREUR: PyYAML manquant (pip install PyYAML)"; exit 1; }
+	@set -e; \
+	for app in $$(ls -d argocd/apps/*/ | xargs -n1 basename | sort); do \
+		echo "--- $$app"; \
+		./scripts/ci/render-app.sh "$$app" > "/tmp/$${app}-rendered.yaml"; \
+		kubeconform -strict -summary -kubernetes-version 1.35.3 \
+			-schema-location default \
+			-schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+			-ignore-missing-schemas "/tmp/$${app}-rendered.yaml"; \
+	done
+	@echo "==> Terraform"
+	terraform -chdir=$(TF_DIR) fmt -check -recursive
+	terraform -chdir=$(TF_DIR) init -backend=false -input=false >/dev/null
+	terraform -chdir=$(TF_DIR) validate -no-color
+	@echo "==> OK"
+
 status: ## Afficher le statut du cluster
 	kubectl --kubeconfig $(KUBECONFIG) get nodes -o wide
 	@echo ""
@@ -197,5 +221,5 @@ etcd-backup: ## Snapshot etcd (a faire avant tout upgrade)
 		echo "==> Snapshot: $$SNAP"
 
 
-.PHONY: bootstrap cilium argocd gitops talos-gen talos-gen-secret status destroy-argocd help \
+.PHONY: bootstrap cilium argocd gitops talos-gen talos-gen-secret status destroy-argocd help validate \
         k8s-upgrade-check k8s-upgrade talos-upgrade-check talos-upgrade etcd-backup

@@ -19,6 +19,7 @@ spec:
     - https://immich-app.github.io/immich-charts
     - https://grafana.github.io/helm-charts
     - https://crowdsecurity.github.io/helm-charts
+    - oci://ghcr.io/securo-finance/charts
 
   # Le namespace de destination de l'ApplicationSet est le nom du dossier
   # (argocd/apps/<app>). Certaines apps deploient dans un autre namespace via
