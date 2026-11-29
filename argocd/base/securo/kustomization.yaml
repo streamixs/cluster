@@ -56,6 +56,20 @@ patches:
         name: securo-test-connection
       $patch: delete
 
+  # Le PVC est genere par le chart. Longhorn synchronise ces labels du PVC
+  # vers le volume, ce qui rattache le volume au RecurringJob critical-daily.
+  - target:
+      kind: PersistentVolumeClaim
+      name: securo-attachments
+    patch: |
+      apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: securo-attachments
+        labels:
+          recurring-job.longhorn.io/source: "enabled"
+          recurring-job.longhorn.io/critical-daily: "enabled"
+
   - target: {kind: StatefulSet, name: securo-redis-master}
     patch: |
       apiVersion: apps/v1

@@ -24,6 +24,11 @@ ignore: |
   argocd/base/hermes/secrets/hermes-secret.yaml
   argocd/base/holyarrs/secrets/holyarrs-secret.yaml
   argocd/base/securo/secrets/securo-db-credentials.yaml
+  argocd/base/backup/secrets/etcd-backup-talosconfig.yaml
+  argocd/base/backup/secrets/minio-backup-credentials.yaml
+  argocd/base/immich/postgres/secrets/minio-backup-credentials.yaml
+  argocd/base/securo/postgres/secrets/minio-backup-credentials.yaml
+  argocd/apps/longhorn/secrets/minio-backup-credentials.yaml
   argocd/apps/crowdsec/secrets/crowdsec-keys.yaml
   argocd/apps/traefik/secrets/crowdsec-bouncer-key.yaml
   talos/prod/talsecret.sops.yaml

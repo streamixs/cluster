@@ -125,6 +125,19 @@ spec:
               sur {{ $labels.node }} (seuil 95%).
             runbook_url: "https://github.com/streamixs/cluster/blob/main/docs/monitoring-alerting.md#longhorn"
 
+        - alert: LonghornBackupTargetUnavailable
+          expr: |
+            longhorn_backup_target_available == 0
+          for: 15m
+          labels:
+            severity: critical
+            component: longhorn
+          annotations:
+            summary: "Backup target Longhorn indisponible"
+            description: >-
+              Le backup target S3 de Longhorn est indisponible depuis 15 min.
+            runbook_url: "https://github.com/streamixs/cluster/blob/main/docs/backup-restore.md#longhorn"
+
     - name: node-disk
       interval: 1m
       rules:
@@ -202,6 +215,37 @@ spec:
               {{ $labels.namespace }}/{{ $labels.pod }} depuis 15 min.
             runbook_url: "https://github.com/streamixs/cluster/blob/main/docs/monitoring-alerting.md#cnpg"
 
+        - alert: CNPGBackupTooOld
+          expr: |
+            time() - cnpg_collector_last_available_backup_timestamp{namespace=~"immich|securo"} > 2 * 24 * 3600
+          for: 30m
+          labels:
+            severity: critical
+            component: cnpg
+          annotations:
+            summary: "Backup CNPG trop ancien"
+            description: >-
+              Le dernier backup de {{ $labels.namespace }}/{{ $labels.pod }}
+              date de plus de 2 jours.
+            runbook_url: "https://github.com/streamixs/cluster/blob/main/docs/backup-restore.md#cnpg"
+
+        - alert: CNPGLastBackupFailed
+          expr: |
+            cnpg_collector_last_failed_backup_timestamp{namespace=~"immich|securo"}
+            >
+            on(namespace, pod)
+            cnpg_collector_last_available_backup_timestamp{namespace=~"immich|securo"}
+          for: 15m
+          labels:
+            severity: critical
+            component: cnpg
+          annotations:
+            summary: "Dernier backup CNPG en echec"
+            description: >-
+              Le dernier backup de {{ $labels.namespace }}/{{ $labels.pod }}
+              a echoue.
+            runbook_url: "https://github.com/streamixs/cluster/blob/main/docs/backup-restore.md#cnpg"
+
     - name: argocd
       interval: 1m
       rules:
@@ -246,3 +290,33 @@ spec:
               L'application {{ $labels.name }} est en health_status
               {{ $labels.health_status }} depuis 15 min.
             runbook_url: "https://github.com/streamixs/cluster/blob/main/docs/monitoring-alerting.md#argocd"
+
+    - name: backup
+      interval: 1m
+      rules:
+        - alert: EtcdBackupJobFailed
+          expr: |
+            kube_job_status_failed{namespace="backup", job_name=~"etcd-snapshot-.*"} > 0
+          for: 1h
+          labels:
+            severity: critical
+            component: backup
+          annotations:
+            summary: "Job de backup etcd en echec"
+            description: >-
+              Le Job {{ $labels.job_name }} a echoue. Verifier les logs du pod
+              dans le namespace backup.
+            runbook_url: "https://github.com/streamixs/cluster/blob/main/docs/backup-restore.md#verifications-courantes"
+
+        - alert: EtcdBackupStale
+          expr: |
+            time() - kube_cronjob_status_last_successful_time{namespace="backup", cronjob="etcd-snapshot"} > 36 * 3600
+          for: 30m
+          labels:
+            severity: critical
+            component: backup
+          annotations:
+            summary: "Backup etcd trop ancien"
+            description: >-
+              Le CronJob etcd-snapshot n'a pas reussi depuis plus de 36 h.
+            runbook_url: "https://github.com/streamixs/cluster/blob/main/docs/backup-restore.md#verifications-courantes"

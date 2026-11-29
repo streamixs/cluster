@@ -5,11 +5,16 @@
 
 ## P0 — Sécurité et données
 
-- [ ] **Backups CNPG** : Immich et Securo vers MinIO/S3 (barmanObjectStore),
-      rétention + test de restore.
-- [ ] **Backups Longhorn** : backup target + RecurringJob pour les PVC de config,
-      test de restore.
-- [ ] **Backups etcd** : snapshot automatisé, chiffré, stocké hors cluster.
+- [x] **Backups CNPG** : `barmanObjectStore` + `ScheduledBackup` vers MinIO,
+      rétention 14 j. Test de restore à faire.
+- [x] **Backups Longhorn** : backup target S3 + `RecurringJob critical-daily`
+      (Hermes, attachments Securo), rétention 7 j. Test de restore à faire.
+- [x] **Backups etcd** : CronJob `talos-backup` quotidien, zstd + age,
+      rétention 14 j, certificat Talos limité `os:etcd:backup`.
+- [ ] **Tests de restore** : CNPG, Longhorn et etcd sur un cluster/namespace
+      scratch.
+- [ ] **Copie offsite** des backups critiques : le silo est sur le même hôte
+      Proxmox que TrueNAS.
 - [ ] **Clé age** : copie offline dans un gestionnaire de mots de passe.
 - [ ] **Snapshots TrueNAS** : ZFS + réplication pour `/mnt/data/photos` et
       `/mnt/data/media`.

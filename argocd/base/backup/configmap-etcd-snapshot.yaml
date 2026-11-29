@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: etcd-snapshot-config
+data:
+  # Cle publique age utilisee pour chiffrer les snapshots etcd.
+  # La cle privee reste offline et n'est jamais montee dans le cluster.
+  AGE_RECIPIENT: age1zzjmvz6lyvndk6fgxlnhtd6q4pwfjmjqt65hdzdsfef8x8tdvgxst2pvev

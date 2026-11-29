@@ -218,8 +218,42 @@ kubectl --kubeconfig ~/.talos/kubeconfig-prod -n securo \
 ```
 
 Vérifier `cnpg_collector_up`, les logs du pod PostgreSQL et l'état du cluster.
-Les backups ne sont pas encore configurés : ne pas compter sur
-`cnpg_pg_stat_archiver_failed_count` pour le moment.
+Les backups sont configurés : voir `docs/backup-restore.md`. Pour un échec de
+backup :
+
+```bash
+kubectl --kubeconfig ~/.talos/kubeconfig-prod -n immich get backups,scheduledbackups
+kubectl --kubeconfig ~/.talos/kubeconfig-prod -n securo get backups,scheduledbackups
+kubectl --kubeconfig ~/.talos/kubeconfig-prod -n cnpg-system \
+  logs deploy/cnpg-cloudnative-pg --tail=200
+```
+
+### Backups
+
+Les alertes `CNPGBackupTooOld`, `CNPGLastBackupFailed`,
+`LonghornBackupTargetUnavailable`, `EtcdBackupJobFailed` et `EtcdBackupStale`
+couvrent les trois mécanismes.
+
+```bash
+# CNPG
+kubectl --kubeconfig ~/.talos/kubeconfig-prod -n immich get backups
+kubectl --kubeconfig ~/.talos/kubeconfig-prod -n securo get backups
+
+# Longhorn
+kubectl --kubeconfig ~/.talos/kubeconfig-prod -n longhorn-system \
+  get backups.longhorn.io,recurringjobs.longhorn.io
+kubectl --kubeconfig ~/.talos/kubeconfig-prod -n longhorn-system \
+  get setting backup-target -o yaml
+
+# etcd
+kubectl --kubeconfig ~/.talos/kubeconfig-prod -n backup get cronjob,jobs,pods
+kubectl --kubeconfig ~/.talos/kubeconfig-prod -n backup \
+  logs -l job-name=etcd-snapshot --all-containers --tail=100
+```
+
+Pour `EtcdBackupJobFailed`, vérifier l'accès à l'API Talos et à MinIO. Pour
+`EtcdBackupStale`, vérifier que le CronJob n'est pas suspendu et que le
+certificat `os:etcd:backup` n'a pas expiré.
 
 ### ArgoCD
 

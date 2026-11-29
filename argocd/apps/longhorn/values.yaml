@@ -8,6 +8,12 @@ defaultSettings:
   defaultReplicaCount: 2
   storageMinimalAvailablePercentage: 10
   nodeDownPodDeletionPolicy: delete-both-statefulset-and-deployment-pod
+  # Backups critiques vers MinIO (silo 192.168.1.7). Le secret contient
+  # AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_ENDPOINTS et AWS_REGION.
+  backupTarget: "s3://streamixs-backups@us-east-1/longhorn"
+  backupTargetCredentialSecret: "longhorn-minio-backup-credentials"
+  # Permet de sauvegarder un volume dont le pod est arrete.
+  allowRecurringJobWhileVolumeDetached: true
 
 metrics:
   serviceMonitor:
