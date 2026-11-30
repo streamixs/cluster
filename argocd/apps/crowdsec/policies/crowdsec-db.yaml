@@ -19,13 +19,15 @@ spec:
         - ports:
             - port: "5432"
               protocol: TCP
-    # Replication et coordination entre les deux instances du cluster.
+    # Replication, coordination et instance manager entre les deux instances.
     - fromEndpoints:
         - matchLabels:
             cnpg.io/cluster: crowdsec-db
       toPorts:
         - ports:
             - port: "5432"
+              protocol: TCP
+            - port: "8000"
               protocol: TCP
     - fromEndpoints:
         - matchLabels:
