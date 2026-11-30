@@ -21,6 +21,7 @@ spec:
     - https://crowdsecurity.github.io/helm-charts
     - https://kubernetes-sigs.github.io/metrics-server/
     - https://charts.fairwinds.com/stable
+    - https://aquasecurity.github.io/helm-charts/
     - oci://ghcr.io/securo-finance/charts
 
   # Le namespace de destination de l'ApplicationSet est le nom du dossier
@@ -75,6 +76,8 @@ spec:
       namespace: traefik
     - server: https://kubernetes.default.svc
       namespace: traefik-forward-auth
+    - server: https://kubernetes.default.svc
+      namespace: trivy-system
 
   # Ressources cluster-scoped réellement rendues par les apps.
   # Les StorageClass et CSIDriver Longhorn sont créés par l'opérateur, pas par

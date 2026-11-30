@@ -6,6 +6,7 @@ resources:
   - ingressroute-prometheus.yaml
   - ingressroute-alertmanager.yaml
   - alerts.yaml
+  - dashboards/trivy-operator.yaml
 
 generators:
   - generators/secret-generator.yaml

@@ -33,4 +33,5 @@ ignore: |
   argocd/apps/longhorn/secrets/minio-backup-credentials.yaml
   argocd/apps/crowdsec/secrets/crowdsec-keys.yaml
   argocd/apps/traefik/secrets/crowdsec-bouncer-key.yaml
+  argocd/base/monitoring/dashboards/trivy-operator.yaml
   talos/prod/talsecret.sops.yaml
