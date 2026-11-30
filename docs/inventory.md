@@ -54,6 +54,7 @@
 |---|---|---|
 | `argocd.streamixs.com` | ArgoCD | OIDC Pocket-ID + RBAC groupe `admin` (admin local en secours) |
 | `crowdsec.streamixs.com` | CrowdSec Web UI | forward-auth + admin local |
+| `goldilocks.streamixs.com` | Goldilocks (VPA) | forward-auth |
 | `auth.streamixs.com` | Pocket-ID | native |
 | `oauth.streamixs.com` | oauth2-proxy callback (`/oauth2/`) | native |
 | `grafana.streamixs.com` | Grafana | forward-auth |

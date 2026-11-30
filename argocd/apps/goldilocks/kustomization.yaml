@@ -1,0 +1,50 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: goldilocks
+
+resources:
+  - namespace.yaml
+  - ingressroute.yaml
+
+helmCharts:
+  - name: goldilocks
+    namespace: goldilocks
+    releaseName: goldilocks
+    repo: https://charts.fairwinds.com/stable
+    version: 11.3.2
+    valuesFile: values.yaml
+    # Le sous-chart VPA installe ses CRDs dans crds/ : sans includeCRDs,
+    # les objets VPA crees par Goldilocks ne seraient pas reconnus.
+    includeCRDs: true
+
+# Les tests Helm du sous-chart VPA seraient appliques comme des Pods
+# ordinaires par ArgoCD. Ils n'ont pas de sens en GitOps.
+patches:
+  - target:
+      kind: Pod
+      name: goldilocks-vpa-test-crds-available
+    patch: |
+      apiVersion: v1
+      kind: Pod
+      metadata:
+        name: goldilocks-vpa-test-crds-available
+      $patch: delete
+  - target:
+      kind: Pod
+      name: goldilocks-vpa-test-create-vpa
+    patch: |
+      apiVersion: v1
+      kind: Pod
+      metadata:
+        name: goldilocks-vpa-test-create-vpa
+      $patch: delete
+  - target:
+      kind: Pod
+      name: goldilocks-vpa-test-metrics-api-available
+    patch: |
+      apiVersion: v1
+      kind: Pod
+      metadata:
+        name: goldilocks-vpa-test-metrics-api-available
+      $patch: delete
