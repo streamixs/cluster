@@ -46,6 +46,36 @@ for path in sorted((root / "argocd").rglob("kustomization.yaml")):
                 f"{path.relative_to(root)}: repo Helm {repo} absent de sourceRepos"
             )
 
+# Le repo-server est en deny-by-default : chaque depot Helm doit aussi etre
+# autorise dans sa NetworkPolicy egress. Sans ce controle, l'AppProject passe
+# mais ArgoCD reste bloque sur un timeout de telechargement du chart.
+from urllib.parse import urlparse
+
+networkpolicy_path = root / "argocd/apps/argocd/networkpolicies.yaml"
+networkpolicies = [
+    doc
+    for doc in yaml.safe_load_all(networkpolicy_path.read_text())
+    if doc
+]
+repo_server = next(
+    doc
+    for doc in networkpolicies
+    if doc.get("kind") == "CiliumNetworkPolicy"
+    and doc.get("metadata", {}).get("name") == "argocd-repo-server"
+)
+allowed_fqdns = set()
+for rule in repo_server["spec"].get("egress", []) or []:
+    for fqdn in rule.get("toFQDNs", []) or []:
+        if "matchName" in fqdn:
+            allowed_fqdns.add(fqdn["matchName"])
+
+for repo in sorted(source_repos):
+    host = urlparse(repo).hostname
+    if host and host not in allowed_fqdns:
+        errors.append(
+            f"{repo}: host {host} absent des toFQDNs de argocd-repo-server"
+        )
+
 if errors:
     for error in errors:
         print(f"ERREUR: {error}", file=sys.stderr)
