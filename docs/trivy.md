@@ -50,8 +50,10 @@ Le dashboard Grafana agrège les métriques `trivy_image_vulnerabilities`,
 - Les rapports sont conservés 7 jours (`scannerReportTTL: 168h`).
 - Les images sans correctif sont ignorées (`ignoreUnfixed: true`) pour réduire
   le bruit ; passer à `false` pour un audit exhaustif.
-- Les scan jobs tournent dans `trivy-system` avec une concurrence de 2. Le
-  premier scan complet peut prendre du temps.
+- Les scan jobs tournent dans `trivy-system` avec une concurrence de 4 et un
+  TTL de 2 min. Le limit checker compte aussi les jobs terminés : sans TTL
+  court, le premier lot bloquerait les suivants. Le premier scan complet peut
+  prendre du temps.
 - Le PVC du serveur Trivy contient uniquement la base de vulnérabilités,
   reconstructible : il n'est pas dans le backup Longhorn critique.
 
