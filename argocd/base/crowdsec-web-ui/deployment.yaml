@@ -1,0 +1,134 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: crowdsec-web-ui
+  labels:
+    app.kubernetes.io/name: crowdsec-web-ui
+    app.kubernetes.io/part-of: crowdsec
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: crowdsec-web-ui
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: crowdsec-web-ui
+        app.kubernetes.io/part-of: crowdsec
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: crowdsec-web-ui
+          image: ghcr.io/theduffman85/crowdsec-web-ui:2026.11.13
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: CONFIG_SERVER_PORT
+              value: "3000"
+            - name: CONFIG_SERVER_HOSTNAME
+              value: crowdsec.streamixs.com
+            - name: CONFIG_INSTANCE_ID
+              value: default
+            - name: CONFIG_INSTANCE_NAME
+              value: CrowdSec
+            - name: CONFIG_INSTANCE_LAPI_URL
+              value: http://crowdsec-service.crowdsec.svc.cluster.local:8080
+            - name: CONFIG_INSTANCE_LAPI_AUTH_TYPE
+              value: password
+            - name: CONFIG_INSTANCE_LAPI_AUTH_USERNAME
+              value: crowdsec-web-ui
+            - name: CONFIG_INSTANCE_LAPI_AUTH_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: crowdsec-web-ui-secrets
+                  key: lapi-password
+            - name: CONFIG_INSTANCE_METRICS_URL
+              value: http://crowdsec-service.crowdsec.svc.cluster.local:6060/metrics
+            - name: CONFIG_INSTANCE_METRICS_AUTH_TYPE
+              value: none
+            - name: CONFIG_AUTH_ENABLED
+              value: auto
+            - name: CONFIG_AUTH_PASSWORD_LOGIN_ENABLED
+              value: "true"
+            - name: CONFIG_AUTH_SESSION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: crowdsec-web-ui-secrets
+                  key: session-secret
+            - name: CONFIG_AUTH_TOTP_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: crowdsec-web-ui-secrets
+                  key: totp-secret
+            - name: CONFIG_NOTIFICATIONS_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: crowdsec-web-ui-secrets
+                  key: notifications-secret
+            - name: CONFIG_NOTIFICATIONS_ALLOW_PRIVATE_ADDRESSES
+              value: "true"
+            - name: CONFIG_STORAGE_DATA_DIR
+              value: /app/data
+            - name: CONFIG_STORAGE_CACHE_DIR
+              value: /app/data
+            - name: CONFIG_STORAGE_WAL_ENABLED
+              value: "true"
+            - name: CONFIG_STATISTICS_RETENTION_DAYS
+              value: "30"
+            - name: CONFIG_UPDATES_ENABLED
+              value: "false"
+            - name: CONFIG_UI_TIME_ZONE
+              value: Europe/Paris
+            - name: CONFIG_CROWDSEC_SIMULATIONS_ENABLED
+              value: "false"
+          startupProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            failureThreshold: 30
+            periodSeconds: 2
+            timeoutSeconds: 2
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 2
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: crowdsec-web-ui-data

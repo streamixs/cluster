@@ -1,0 +1,22 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: crowdsec-web-ui
+  namespace: crowdsec
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`crowdsec.streamixs.com`)
+      kind: Rule
+      middlewares:
+        - name: crowdsec-bouncer
+          namespace: crowdsec
+        # Protection de la page de setup et du login local. On pourra la
+        # retirer quand l'OIDC natif Pocket-ID sera configure dans l'app.
+        - name: forward-auth
+          namespace: auth
+      services:
+        - name: crowdsec-web-ui
+          port: 3000
+  tls: {}

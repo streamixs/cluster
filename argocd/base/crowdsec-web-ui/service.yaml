@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: crowdsec-web-ui
+  labels:
+    app.kubernetes.io/name: crowdsec-web-ui
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: crowdsec-web-ui
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http

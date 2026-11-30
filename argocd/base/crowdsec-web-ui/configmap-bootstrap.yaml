@@ -1,0 +1,50 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: crowdsec-web-ui-bootstrap
+data:
+  bootstrap.js: |
+    const base = "http://crowdsec-web-ui:3000";
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    async function main() {
+      let ready = false;
+      for (let attempt = 0; attempt < 60; attempt += 1) {
+        try {
+          const response = await fetch(`${base}/api/health`);
+          if (response.ok) {
+            ready = true;
+            break;
+          }
+        } catch {
+          // L'application n'ecoute pas encore.
+        }
+        await sleep(2000);
+      }
+      if (!ready) throw new Error("crowdsec-web-ui is not ready");
+
+      const statusResponse = await fetch(`${base}/api/auth/status`);
+      const status = await statusResponse.json();
+      if (!status.setupRequired) {
+        console.log("admin setup already completed");
+        return;
+      }
+
+      const setupResponse = await fetch(`${base}/api/auth/setup`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          username: process.env.ADMIN_USERNAME,
+          password: process.env.ADMIN_PASSWORD,
+        }),
+      });
+      if (!setupResponse.ok) {
+        throw new Error(`admin setup failed: ${setupResponse.status} ${await setupResponse.text()}`);
+      }
+      console.log("admin account created");
+    }
+
+    main().catch((error) => {
+      console.error(error);
+      process.exit(1);
+    });
