@@ -1,0 +1,45 @@
+# Recommandations uniquement : le recommender VPA calcule les request/limit
+# mais ni l'updater ni l'admission controller ne modifient les pods.
+# updateMode est Off par defaut dans Goldilocks.
+vpa:
+  enabled: true
+  recommender:
+    enabled: true
+    resources:
+      requests:
+        cpu: 50m
+        memory: 256Mi
+      limits:
+        cpu: 200m
+        memory: 512Mi
+  updater:
+    enabled: false
+  admissionController:
+    enabled: false
+
+# on-by-default cree les objets VPA dans tous les namespaces sans label.
+# Le dashboard affiche les memes namespaces.
+controller:
+  flags:
+    on-by-default: "true"
+  resources:
+    requests:
+      cpu: 25m
+      memory: 128Mi
+    limits:
+      cpu: 100m
+      memory: 256Mi
+
+dashboard:
+  replicaCount: 1
+  flags:
+    on-by-default: "true"
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
+  ingress:
+    enabled: false

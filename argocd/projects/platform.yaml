@@ -20,6 +20,7 @@ spec:
     - https://grafana.github.io/helm-charts
     - https://crowdsecurity.github.io/helm-charts
     - https://kubernetes-sigs.github.io/metrics-server/
+    - https://charts.fairwinds.com/stable
     - oci://ghcr.io/securo-finance/charts
 
   # Le namespace de destination de l'ApplicationSet est le nom du dossier
@@ -48,6 +49,8 @@ spec:
       namespace: crowdsec
     - server: https://kubernetes.default.svc
       namespace: external-services
+    - server: https://kubernetes.default.svc
+      namespace: goldilocks
     - server: https://kubernetes.default.svc
       namespace: hermes
     - server: https://kubernetes.default.svc

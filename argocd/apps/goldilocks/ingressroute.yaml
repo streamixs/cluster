@@ -1,0 +1,20 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: goldilocks
+  namespace: goldilocks
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`goldilocks.streamixs.com`)
+      kind: Rule
+      middlewares:
+        - name: crowdsec-bouncer
+          namespace: crowdsec
+        - name: forward-auth
+          namespace: auth
+      services:
+        - name: goldilocks-dashboard
+          port: 80
+  tls: {}

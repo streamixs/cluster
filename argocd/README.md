@@ -48,6 +48,9 @@ Lors de l'ajout d'une app :
 2. Si la `kustomization` force un autre namespace, l'ajouter aussi.
 3. Si l'app crée un kind cluster-scoped (CRD, ClusterRole, webhook,
    StorageClass, etc.), l'ajouter à `clusterResourceWhitelist`.
+4. Après merge, appliquer `make gitops` : l'AppProject n'est **pas** synchronisé
+   par ArgoCD. Sans cette étape, la nouvelle Application reste en
+   `InvalidSpecError` (destination inconnue).
 4. Appliquer avec `make gitops`.
 
 `namespaceResourceWhitelist` reste `"*"` : le périmètre est déjà limité par les
