@@ -116,6 +116,7 @@ spec:
         - matchName: "crowdsecurity.github.io"
         - matchName: "kubernetes-sigs.github.io"
         - matchName: "charts.fairwinds.com"
+        - matchName: "aquasecurity.github.io"
       toPorts:
         - ports:
             - port: "443"

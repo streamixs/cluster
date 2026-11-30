@@ -1,0 +1,103 @@
+# Scan continu des images et de la configuration des workloads applicatifs.
+# Pas de node-collector ni de compliance cluster : ils exigent des acces
+# priviliegiés et produisent beaucoup de bruit pour peu de valeur ici.
+targetNamespaces: "media,immich,securo,hermes,crowdsec,monitoring,auth,traefik,argocd,external-services,goldilocks"
+
+operator:
+  replicas: 1
+  scanJobsConcurrentLimit: 2
+  scanJobTimeout: 10m
+  scanJobTTL: "1h"
+  scanSecretTTL: "1h"
+  scannerReportTTL: "168h"
+
+  vulnerabilityScannerEnabled: true
+  sbomGenerationEnabled: false
+  clusterSbomCacheEnabled: false
+
+  configAuditScannerEnabled: true
+  rbacAssessmentScannerEnabled: false
+  infraAssessmentScannerEnabled: false
+  exposedSecretScannerEnabled: true
+  clusterComplianceEnabled: false
+
+  # Serveur Trivy unique : la base de vulnerabilites est telechargee une fois
+  # dans son PVC au lieu d'etre retiree par chaque scan job.
+  builtInTrivyServer: true
+
+  metricsFindingsEnabled: true
+  metricsVulnIdEnabled: false
+
+  # Les scan jobs tournent dans trivy-system. Ces contextes permettent de
+  # rester compatible avec une future PSS restricted.
+  scanJobPodTemplatePodSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 65534
+    runAsGroup: 65534
+    seccompProfile:
+      type: RuntimeDefault
+  scanJobPodTemplateContainerSecurityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+    privileged: false
+    readOnlyRootFilesystem: true
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+
+trivy:
+  ignoreUnfixed: true
+  severity: "CRITICAL,HIGH"
+  timeout: "10m0s"
+  storageClassEnabled: true
+  storageClassName: longhorn
+  storageSize: 5Gi
+  server:
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 1Gi
+    podSecurityContext:
+      runAsUser: 65534
+      runAsNonRoot: true
+      fsGroup: 65534
+      seccompProfile:
+        type: RuntimeDefault
+    securityContext:
+      privileged: false
+      readOnlyRootFilesystem: true
+      allowPrivilegeEscalation: false
+      runAsNonRoot: true
+      capabilities:
+        drop:
+          - ALL
+
+serviceMonitor:
+  enabled: true
+
+compliance:
+  specs: []
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+securityContext:
+  privileged: false
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+
+podSecurityContext:
+  seccompProfile:
+    type: RuntimeDefault

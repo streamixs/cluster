@@ -128,6 +128,8 @@
       ServiceMonitor Prometheus.
 - [x] Goldilocks : recommandations VPA en lecture seule (`updateMode: Off`),
       dashboard `goldilocks.streamixs.com`. Voir `docs/goldilocks.md`.
+- [x] Trivy Operator : vulnérabilités images, config audit et secrets exposés,
+      dashboard Grafana. Voir `docs/trivy.md`.
 - [x] Images épinglées (sauf quelques cas suivis).
 - [x] SOPS + Age + KSOPS + gitleaks.
 - [x] Traefik 2 replicas + PDB, Cilium L2 + IP pool.
