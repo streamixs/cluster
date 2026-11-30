@@ -5,10 +5,12 @@ targetNamespaces: "media,immich,securo,hermes,crowdsec,monitoring,auth,traefik,a
 
 operator:
   replicas: 1
-  scanJobsConcurrentLimit: 2
+  scanJobsConcurrentLimit: 4
   scanJobTimeout: 10m
-  scanJobTTL: "1h"
-  scanSecretTTL: "1h"
+  # Le limit checker compte tous les jobs, y compris Completed. Un TTL court
+  # libere la place pour le lot suivant sans attendre une heure.
+  scanJobTTL: "2m"
+  scanSecretTTL: "2m"
   scannerReportTTL: "168h"
 
   vulnerabilityScannerEnabled: true
