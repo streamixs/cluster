@@ -25,6 +25,7 @@ ignore: |
   argocd/base/holyarrs/secrets/holyarrs-secret.yaml
   argocd/base/securo/secrets/securo-db-credentials.yaml
   argocd/base/crowdsec-web-ui/secrets/crowdsec-web-ui-secrets.yaml
+  argocd/apps/crowdsec/secrets/lapi-secrets.yaml
   argocd/base/backup/secrets/etcd-backup-talosconfig.yaml
   argocd/base/backup/secrets/minio-backup-credentials.yaml
   argocd/base/immich/postgres/secrets/minio-backup-credentials.yaml

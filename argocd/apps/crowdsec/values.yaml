@@ -3,6 +3,15 @@
 # apres une periode d'observation, sur une route canary puis sur le reste.
 container_runtime: containerd
 
+secrets:
+  # Le chart genere csLapiSecret/registrationToken avec randAscii/randAlphaNum
+  # quand `lookup` ne trouve pas le Secret. ArgoCD rend les manifests hors
+  # cluster: `lookup` renvoie toujours vide, le Secret changerait a chaque sync
+  # et le checksum du Deployment ferait redemarrer la LAPI en boucle.
+  # Le Secret est donc epingle dans secrets/lapi-secrets.yaml (SOPS/KSOPS).
+  externalSecret:
+    name: crowdsec-lapi-secrets
+
 agent:
   acquisition:
     - namespace: traefik
