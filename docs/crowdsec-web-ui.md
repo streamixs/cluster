@@ -63,6 +63,19 @@ kubectl --kubeconfig ~/.talos/kubeconfig-prod -n crowdsec \
 
 Ne pas afficher le mot de passe dans les logs ou l'historique shell.
 
+## Secret LAPI stable
+
+Le chart CrowdSec génère `csLapiSecret` et `registrationToken` avec
+`randAscii`/`randAlphaNum` quand son `lookup` ne trouve pas le Secret. ArgoCD
+rend les manifests hors cluster : `lookup` renvoie toujours vide. Le Secret
+changerait donc à chaque sync, le checksum du Deployment LAPI aussi, et la LAPI
+redémarrerait en boucle.
+
+Ces deux valeurs sont épinglées dans
+`argocd/apps/crowdsec/secrets/lapi-secrets.yaml` (SOPS/KSOPS) et le chart les
+consomme via `secrets.externalSecret.name: crowdsec-lapi-secrets`. Ne pas
+supprimer ce Secret : les agents et le plugin Traefik en dépendent.
+
 ## OIDC Pocket-ID (étape suivante)
 
 L'UI supporte OIDC nativement. Pour remplacer progressivement `forward-auth` :
