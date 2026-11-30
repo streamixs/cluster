@@ -8,6 +8,7 @@ resources:
   - postgres
   - policies
   - middleware.yaml
+  - ../../base/crowdsec-web-ui
 
 generators:
   - generators/secret-generator.yaml

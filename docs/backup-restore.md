@@ -11,6 +11,7 @@ externe au cluster (silo Proxmox) :
 | DB Securo | CNPG `barmanObjectStore` | quotidien 03:00 + WAL continu | 14 j | automatisé, testé |
 | `hermes-data` | Longhorn `RecurringJob` | quotidien 03:00 | 7 backups | automatisé, testé |
 | `securo-attachments` | Longhorn `RecurringJob` | quotidien 03:00 | 7 backups | automatisé, testé |
+| `crowdsec-web-ui-data` | Longhorn `RecurringJob` | quotidien 03:00 | 7 backups | automatisé |
 | etcd | `talos-backup` CronJob | quotidien 03:30 | 14 j | automatisé, testé |
 
 ### Tests effectués (2026-11-30)

@@ -122,6 +122,8 @@
       PDB, probes, NetworkPolicy).
 - [x] CI : rendu de toutes les apps (KSOPS inclus), kubeconform + schémas CRD,
       Terraform, SOPS check, job agrégé `all-kustomize`.
+- [x] CrowdSec Web UI : alertes/décisions/metrics, bootstrap admin, backup
+      Longhorn, auth `forward-auth` + admin local.
 - [x] Images épinglées (sauf quelques cas suivis).
 - [x] SOPS + Age + KSOPS + gitleaks.
 - [x] Traefik 2 replicas + PDB, Cilium L2 + IP pool.
