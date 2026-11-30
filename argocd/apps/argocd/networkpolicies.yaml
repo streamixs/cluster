@@ -113,6 +113,9 @@ spec:
         - matchName: "cloudnative-pg.github.io"
         - matchName: "immich-app.github.io"
         - matchName: "grafana.github.io"
+        - matchName: "crowdsecurity.github.io"
+        - matchName: "kubernetes-sigs.github.io"
+        - matchName: "charts.fairwinds.com"
       toPorts:
         - ports:
             - port: "443"
