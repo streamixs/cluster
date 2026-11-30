@@ -34,15 +34,17 @@ spec:
         - ports:
             - port: "5432"
               protocol: TCP
-    # Replication et coordination entre instances du meme cluster. Inutile a
-    # instances: 1, mais indispensable le jour ou on passe a 2 ou 3, et sans
-    # effet tant qu'il n'y a qu'un pod.
+    # Replication, coordination et instance manager entre instances du meme
+    # cluster. Inutile a instances: 1, mais indispensable le jour ou on passe a
+    # 2 ou 3, et sans effet tant qu'il n'y a qu'un pod.
     - fromEndpoints:
         - matchLabels:
             cnpg.io/cluster: securo-db
       toPorts:
         - ports:
             - port: "5432"
+              protocol: TCP
+            - port: "8000"
               protocol: TCP
     - fromEndpoints:
         - matchLabels:
