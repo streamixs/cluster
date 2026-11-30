@@ -86,6 +86,7 @@
 - Plex : 32400 (NodePort, bypass Traefik).
 - ArgoCD server : 80/443 (HTTP interne, `server.insecure: true`).
 - oauth2-proxy : 4180 (auth), 44180 (metrics).
+- metrics-server : 443 (API `metrics.k8s.io`), 10250 (scrape kubelet).
 - HolyArrs : 6262 (ClusterIP, exposé via Traefik).
 
 ## Secrets
