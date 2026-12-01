@@ -82,13 +82,19 @@
 ## Ports notables
 
 - Traefik : 80/443, metrics 9100.
-- qBittorrent BT : 30881 TCP/UDP.
-- qBittorrent seed BT : 30882 TCP/UDP.
-- Plex : 32400 (NodePort, bypass Traefik).
+- qBittorrent BT : 30881 TCP/UDP -> `192.168.1.219` (le routeur doit
+  forwarder TCP **et** UDP ; UDP est necessaire a DHT/uTP).
+- qBittorrent seed BT : 30882 TCP/UDP -> `192.168.1.220` (meme remarque).
+- Plex : 32400 TCP (NodePort, bypass Traefik). DLNA desactive, pas de port UDP
+  GDM necessaire.
 - ArgoCD server : 80/443 (HTTP interne, `server.insecure: true`).
 - oauth2-proxy : 4180 (auth), 44180 (metrics).
 - metrics-server : 443 (API `metrics.k8s.io`), 10250 (scrape kubelet).
 - HolyArrs : 6262 (ClusterIP, exposé via Traefik).
+
+Plex, qBittorrent et qBittorrent-seed ont une anti-affinite `required` par
+hostname : ils occupent chacun un worker distinct. Avec 3 workers, la perte
+d'un noeud laisse le pod deplace en `Pending` jusqu'au retour du noeud.
 
 ## Secrets
 
