@@ -14,7 +14,18 @@ spec:
     metadata:
       labels:
         app: qbittorrent
+        media.streamixs.com/anti-affinity: core
     spec:
+      # Plex, qBittorrent et qBittorrent-seed se repoussent : chacun doit avoir
+      # son propre worker. Avec 3 workers, un noeud perdu laisse un pod Pending
+      # jusqu'au retour du noeud : c'est assume pour eviter la contention.
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  media.streamixs.com/anti-affinity: core
+              topologyKey: kubernetes.io/hostname
       # qBittorrent ecrit ses .fastresume a l'arret. Trop court = SIGKILL =
       # recheck complet de tous les torrents au redemarrage (des heures sur NFS).
       terminationGracePeriodSeconds: 300
