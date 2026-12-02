@@ -148,3 +148,14 @@ Si un proxy ou Cloudflare est ajoute devant Traefik, il faudra configurer
 `forwardedHeaders.trustedIPs` cote Traefik et
 `forwardedHeadersTrustedIps` cote plugin, sinon toutes les requetes
 ressembleront a l'IP du proxy.
+
+## Whitelist IP maison
+
+L'IP publique de la maison et le CIDR LAN `192.168.1.0/24` sont whitelistes
+dans `argocd/apps/crowdsec/values.yaml`, parser
+`streamixs/home-whitelist` (`config.parsers.s02-enrich`).
+
+Si la box change d'IP publique, mettre a jour la valeur et sync l'app
+`crowdsec`. Sans ce whitelist, un onglet applicatif obsolete qui appelle des
+URLs supprimees peut generer des 404, declencher
+`crowdsecurity/http-probing` et bannir toute la maison.
