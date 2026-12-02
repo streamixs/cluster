@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: netbox
+
+resources:
+  - rbac.yaml
+  - cronjob.yaml
+
+configMapGenerator:
+  - name: netbox-sync-script
+    files:
+      - sync.py
+    options:
+      disableNameSuffixHash: true
