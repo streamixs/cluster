@@ -24,7 +24,8 @@ ni GitOps, ni SOPS, ni les secrets.
    devices sans API (routeur, switch, AP, onduleur).
 4. **Contrôle IPAM** : API NetBox publique avec token read-only pour GitHub
    Actions, en plus du check in-cluster/local.
-5. **Plugins** : aucun au départ ; `netbox-dns`/topology plus tard.
+5. **Plugins** : `netbox-kea-ng` pour Kea (image custom + build CI) ;
+   pas de plugin pour Proxmox/TrueNAS/SNMP, sync custom.
 
 ## Architecture cible
 
@@ -80,6 +81,7 @@ Traefik (netbox.streamixs.com, TLS wildcard, CrowdSec)
 | Système | Intégration | Compatibilité / limite |
 |---|---|---|
 | **Proxmox VE** | API token, sync VMs/nœuds | optionnel, lecture seule ; version API à figer |
+| **Kea DHCP** | plugin `netbox-kea-ng`, Control Agent + `lease_cmds` | baux + sync IPAM ; image NetBox custom |
 | **TrueNAS** | API key, import pools/datasets | NetBox ne modélise pas NFS nativement ; import initial + champs custom |
 | **Routeur** | pas d'API fiable | port forwards saisis manuellement dans NetBox (Service + champs custom) |
 | **Cloudflare** | API token / plugin DNS | optionnel ; le wildcard DNS rend le gain faible |

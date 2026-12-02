@@ -1,0 +1,1 @@
+netbox-kea-ng==3.8.1
