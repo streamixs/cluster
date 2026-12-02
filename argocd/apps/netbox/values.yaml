@@ -52,8 +52,16 @@ cachingDatabase:
   existingSecretKey: password
 
 replicaCount: 1
+
+# Les PVC media/reports sont en RWO Longhorn et partages par le web et le
+# worker : les deux doivent tourner sur le meme noeud.
+nodeSelector:
+  kubernetes.io/hostname: kube-worker-01
+
 worker:
   replicaCount: 1
+  nodeSelector:
+    kubernetes.io/hostname: kube-worker-01
   waitForBackend:
     # rollout status echoue si le Deployment a depasse son progressDeadline
     # pendant les longues migrations initiales. On attend Available.
@@ -71,6 +79,10 @@ worker:
     limits:
       cpu: 500m
       memory: 512Mi
+
+housekeeping:
+  nodeSelector:
+    kubernetes.io/hostname: kube-worker-01
 
 resourcesPreset: none
 resources:
