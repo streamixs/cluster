@@ -121,6 +121,21 @@ config:
         agents_autodelete:
           login_password: 6h
           cert: 6h
+  # Whitelist de l'IP publique de la maison et du LAN. Sans cela, un onglet
+  # applicatif obsolete qui appelle des URLs inexistantes peut faire declencher
+  # crowdsecurity/http-probing contre toute la maison (ban de l'IP publique).
+  # Mettre a jour l'IP si la box change d'adresse publique.
+  parsers:
+    s02-enrich:
+      whitelists.yaml: |
+        name: streamixs/home-whitelist
+        description: "Whitelist home public IP and LAN"
+        whitelist:
+          reason: "home network"
+          ip:
+            - "86.206.31.152"
+          cidr:
+            - "192.168.1.0/24"
 
 appsec:
   enabled: false
