@@ -93,5 +93,12 @@ metrics:
   serviceMonitor:
     enabled: true
 
+extraConfig:
+  - secret:
+      secretName: netbox-oidc
+      items:
+        - key: oidc.yaml
+          path: oidc.yaml
+
 ingress:
   enabled: false

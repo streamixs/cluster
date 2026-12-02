@@ -1,0 +1,20 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: netbox
+  namespace: netbox
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    # UI derriere OIDC natif NetBox ; l'API utilise les tokens NetBox.
+    # CrowdSec applique les decisions sur l'IP cliente reelle (Traefik Local).
+    - match: Host(`netbox.streamixs.com`)
+      kind: Rule
+      middlewares:
+        - name: crowdsec-bouncer
+          namespace: crowdsec
+      services:
+        - name: netbox
+          port: 80
+  tls: {}
