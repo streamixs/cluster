@@ -44,6 +44,15 @@ cachingDatabase:
 replicaCount: 1
 worker:
   replicaCount: 1
+  waitForBackend:
+    # rollout status echoue si le Deployment a depasse son progressDeadline
+    # pendant les longues migrations initiales. On attend Available.
+    args:
+      - wait
+      - --for=condition=Available
+      - deployment
+      - $(DEPLOYMENT_NAME)
+      - --timeout=1800s
   resourcesPreset: none
   resources:
     requests:
@@ -70,6 +79,14 @@ reportsPersistence:
   enabled: true
   storageClass: longhorn
   size: 1Gi
+
+startupProbe:
+  enabled: true
+  initialDelaySeconds: 5
+  periodSeconds: 10
+  timeoutSeconds: 5
+  # Les premieres migrations NetBox peuvent depasser 10 minutes.
+  failureThreshold: 200
 
 metrics:
   enabled: true
