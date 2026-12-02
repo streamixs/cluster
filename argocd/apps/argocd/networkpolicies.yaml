@@ -117,6 +117,7 @@ spec:
         - matchName: "kubernetes-sigs.github.io"
         - matchName: "charts.fairwinds.com"
         - matchName: "aquasecurity.github.io"
+        - matchName: "charts.netbox.oss.netboxlabs.com"
       toPorts:
         - ports:
             - port: "443"

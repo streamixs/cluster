@@ -1,0 +1,12 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: netbox-db-daily
+  namespace: netbox
+spec:
+  schedule: "0 45 2 * * *"
+  backupOwnerReference: cluster
+  method: barmanObjectStore
+  immediate: true
+  cluster:
+    name: netbox-db

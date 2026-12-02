@@ -1,0 +1,34 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: netbox
+
+resources:
+  - namespace.yaml
+  - postgres
+  - valkey
+  - networkpolicy.yaml
+
+generators:
+  - generators/secret-generator.yaml
+
+helmCharts:
+  - name: netbox
+    namespace: netbox
+    releaseName: netbox
+    repo: https://charts.netbox.oss.netboxlabs.com/
+    version: 8.4.3
+    valuesFile: values.yaml
+    includeCRDs: false
+
+# Le test Helm serait applique comme un Pod ordinaire par ArgoCD.
+patches:
+  - target:
+      kind: Pod
+      name: netbox-test-connection
+    patch: |
+      apiVersion: v1
+      kind: Pod
+      metadata:
+        name: netbox-test-connection
+      $patch: delete

@@ -21,6 +21,7 @@ spec:
     - https://crowdsecurity.github.io/helm-charts
     - https://kubernetes-sigs.github.io/metrics-server/
     - https://charts.fairwinds.com/stable
+    - https://charts.netbox.oss.netboxlabs.com/
     - https://aquasecurity.github.io/helm-charts/
     - oci://ghcr.io/securo-finance/charts
 
@@ -70,6 +71,8 @@ spec:
       namespace: metrics-server
     - server: https://kubernetes.default.svc
       namespace: monitoring
+    - server: https://kubernetes.default.svc
+      namespace: netbox
     - server: https://kubernetes.default.svc
       namespace: securo
     - server: https://kubernetes.default.svc
