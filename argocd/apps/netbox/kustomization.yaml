@@ -23,6 +23,21 @@ helmCharts:
 
 # Le test Helm serait applique comme un Pod ordinaire par ArgoCD.
 patches:
+  # Les premieres migrations NetBox peuvent depasser les 600 s par defaut.
+  - target:
+      kind: Deployment
+      name: netbox
+    patch: |
+      - op: add
+        path: /spec/progressDeadlineSeconds
+        value: 1800
+  - target:
+      kind: Deployment
+      name: netbox-worker
+    patch: |
+      - op: add
+        path: /spec/progressDeadlineSeconds
+        value: 1800
   - target:
       kind: Pod
       name: netbox-test-connection
