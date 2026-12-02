@@ -104,7 +104,7 @@ la configuration et la cle d'enrolement sont dans Git/SOPS.
 
 Le bouncer est installe et attache a **toutes les IngressRoutes publiques** :
 ArgoCD, auth/oauth, media, monitoring, Immich, Plex, Securo, Hermes, TrueNAS,
-Home Assistant. HolyArrs a servi de canary avant la generalisation.
+Home Assistant.
 
 - plugin communautaire `maxlerebourg/crowdsec-bouncer-traefik-plugin`
   version `v1.4.5` dans les valeurs Traefik ;

@@ -41,7 +41,7 @@ spec:
           env:
             - name: TZ
               value: "Europe/Paris"
-            # Meme UID/GID que les *arr, qBittorrent et HolyArrs : Plex peut
+            # Meme UID/GID que les *arr et qBittorrent : Plex peut
             # lire les hardlinks en 700 sans repasser par root ni chmod 777.
             - name: PLEX_UID
               value: "65534"
