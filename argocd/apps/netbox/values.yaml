@@ -1,7 +1,13 @@
 # NetBox 4.7.6. L'IngressRoute et l'OIDC Pocket-ID seront ajoutes apres
 # creation du client OIDC ; le socle est accessible en port-forward.
 image:
-  tag: v4.7.6
+  registry: ghcr.io
+  repository: streamixs/netbox
+  tag: v4.7.6-kea-3.8.1
+
+# Plugin Kea : baux DHCP et synchronisation IPAM.
+plugins:
+  - netbox_kea
 
 allowedHosts:
   - netbox.streamixs.com

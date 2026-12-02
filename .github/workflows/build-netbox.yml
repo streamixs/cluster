@@ -1,0 +1,62 @@
+name: Build NetBox image
+
+on:
+  pull_request:
+    paths:
+      - "argocd/apps/netbox/Dockerfile"
+      - "argocd/apps/netbox/plugin_requirements.txt"
+      - "argocd/apps/netbox/.dockerignore"
+      - ".github/workflows/build-netbox.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "argocd/apps/netbox/Dockerfile"
+      - "argocd/apps/netbox/plugin_requirements.txt"
+      - "argocd/apps/netbox/.dockerignore"
+      - ".github/workflows/build-netbox.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: build-netbox-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/netbox
+  # Mettre a jour ce tag avec la version NetBox et celle de netbox-kea-ng.
+  TAG: v4.7.6-kea-3.8.1
+
+jobs:
+  build:
+    name: Build NetBox + netbox-kea-ng
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v7
+        with:
+          context: argocd/apps/netbox
+          file: argocd/apps/netbox/Dockerfile
+          platforms: linux/amd64
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ env.IMAGE }}:${{ env.TAG }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}

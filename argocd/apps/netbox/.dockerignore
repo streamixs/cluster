@@ -1,0 +1,8 @@
+charts/
+secrets/
+sync/
+postgres/
+valkey/
+generators/
+*.yaml
+*.md
