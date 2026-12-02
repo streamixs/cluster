@@ -5,9 +5,14 @@ image:
 
 allowedHosts:
   - netbox.streamixs.com
+  # Acces de secours par port-forward avant l'IngressRoute.
+  - localhost
+  - 127.0.0.1
 csrf:
   trustedOrigins:
     - https://netbox.streamixs.com
+    - http://localhost:8080
+    - http://127.0.0.1:8080
 
 existingSecret: netbox-config
 superuser:
