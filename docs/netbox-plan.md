@@ -154,6 +154,9 @@ backup CNPG visible, restore testé.
   - services existants, domaines, port forwards.
 - Import Proxmox (API token read-only) : nœuds, VMs, stockage.
 - Import TrueNAS (API key read-only) : pools, datasets, partages NFS.
+  L'API REST `/api/v2.0` n'applique pas les rôles RBAC (403 avec
+  `READONLY_ADMIN`) ; le sync utilise l'API JSON-RPC WebSocket
+  `/api/current`, où le rôle read-only est respecté.
 - Ne jamais écraser un objet `managed_by=manual`.
 
 **Critères** : `docs/inventory.md` et NetBox racontent la même histoire ;
