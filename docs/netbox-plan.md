@@ -1,8 +1,7 @@
 # NetBox — plan de déploiement et d'intégration
 
 > Statut : proposition à valider avant implémentation.
-> Périmètre : IPAM + catalogue de services + sync Kubernetes.
-> Le DCIM complet (câblage, racks, garanties) est optionnel.
+> Périmètre retenu : DCIM complet + IPAM + catalogue de services + sync Kubernetes.
 
 ## Objectif
 
@@ -16,18 +15,16 @@ Faire de NetBox la **CMDB/IPAM du lab**, pas un wiki de plus :
 Git reste la source de vérité des manifests Kubernetes. NetBox ne remplace
 ni GitOps, ni SOPS, ni les secrets.
 
-## Décisions à valider
+## Décisions retenues
 
-1. **Périmètre** : IPAM + services + sync K8s (recommandé), ou DCIM complet
-   (matériel, câblage, racks, garanties) ?
-2. **Authentification** : OIDC natif Pocket-ID (recommandé) ou
-   `forward-auth` + admin local ?
-3. **Import initial** : bootstrap YAML/manuel, ou import Proxmox/TrueNAS dès
-   la phase 2 ?
-4. **Contrôle IPAM en CI** : local + job in-cluster uniquement (recommandé),
-   ou exposition publique de l'API NetBox avec token read-only pour GitHub
-   Actions ?
-5. **Plugins** : aucun au départ ; `netbox-dns`/topology plus tard si besoin.
+1. **Périmètre** : DCIM complet (matériel, câblage, racks, garanties), plus
+   IPAM et catalogue de services.
+2. **Authentification** : OIDC natif Pocket-ID, admin local en secours.
+3. **Import** : Proxmox et TrueNAS dès la phase 2 ; bootstrap YAML pour les
+   devices sans API (routeur, switch, AP, onduleur).
+4. **Contrôle IPAM** : API NetBox publique avec token read-only pour GitHub
+   Actions, en plus du check in-cluster/local.
+5. **Plugins** : aucun au départ ; `netbox-dns`/topology plus tard.
 
 ## Architecture cible
 
@@ -106,7 +103,7 @@ Traefik (netbox.streamixs.com, TLS wildcard, CrowdSec)
 - Chaque VIP Cilium : `IPAddress` rôle `VIP`, description, DNS name,
   propriétaire, tag `cilium-lb`.
 
-### DCIM (si retenu)
+### DCIM
 
 - Site `home`, rack `rack-1`.
 - Devices : box, switch, Proxmox, TrueNAS, 4 mini-PC, AP, onduleur.
@@ -149,12 +146,14 @@ Traefik (netbox.streamixs.com, TLS wildcard, CrowdSec)
 **Critères** : UI et API NetBox up, login OIDC OK, admin local OK,
 backup CNPG visible, restore testé.
 
-### Phase 2 — inventaire initial (1 j)
+### Phase 2 — inventaire initial (2–3 j)
 
-- Fichier `inventory/netbox.yaml` versionné.
+- Fichier `inventory/netbox.yaml` versionné pour les devices sans API.
 - Job `netbox-bootstrap` idempotent (PostSync ou exécution manuelle) :
   - préfixe, VLAN, plages, nœuds, devices, VMs ;
   - services existants, domaines, port forwards.
+- Import Proxmox (API token read-only) : nœuds, VMs, stockage.
+- Import TrueNAS (API key read-only) : pools, datasets, partages NFS.
 - Ne jamais écraser un objet `managed_by=manual`.
 
 **Critères** : `docs/inventory.md` et NetBox racontent la même histoire ;
@@ -172,18 +171,17 @@ le tableau des port forwards est dans NetBox.
 - Contrôle IPAM :
   - `netbox-sync --check` in-cluster et `make netbox-check` local ;
   - refus des doublons, IP hors plage, annotation non réservée ;
-  - GitHub Actions ne pouvant pas joindre le LAN, pas de blocage PR
-    hébergé sauf exposition API dédiée (à décider).
+  - API NetBox publique `/api/` avec token read-only, utilisée par GitHub
+    Actions (secret `NETBOX_API_TOKEN`) ; l'UI reste derrière OIDC.
 
 **Critères** : deux exécutions consécutives ne changent rien ; une VIP
 dupliquée est détectée ; le sync ne touche pas aux objets manuels.
 
-### Phase 4 — intégrations externes (optionnel, 1–2 j par source)
+### Phase 4 — intégrations externes complémentaires (optionnel)
 
-- Proxmox : API token, import VMs/nœuds, dry-run.
-- TrueNAS : API key, import pools/datasets, champs custom.
 - Cloudflare : optionnel, plugin DNS ou script.
-- Routeur : saisie manuelle documentée.
+- Routeur/switch/AP/onduleur : saisie manuelle ou SNMP si disponible.
+- Proxmox/TrueNAS : déjà importés en phase 2, compléter les champs DCIM.
 
 ### Phase 5 — exploitation (0,5 j)
 
@@ -221,8 +219,8 @@ dupliquée est détectée ; le sync ne touche pas aux objets manuels.
   `forward-auth` ; fallback prévu.
 - **Drift** : NetBox peut diverger de Git ; le sync doit être idempotent et
   ne pas écraser le manuel.
-- **API publique** : risque de fuite d'inventaire ; token read-only et
-  restriction réseau.
+- **API publique** : exposition volontaire de l'inventaire en lecture ;
+  token read-only, rate limit/CrowdSec, rotation.
 - **Routeur sans API** : port forwards manuels, donc documentaires.
 - **Ressources** : ~1–2 Gi RAM, 1–2 CPU ; à surveiller avec Goldilocks.
 
