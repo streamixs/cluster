@@ -1,5 +1,49 @@
 # Changelog
 
+## [0.10.0](https://github.com/streamixs/cluster/compare/v0.9.0...v0.10.0) (2026-12-02)
+
+
+### Features
+
+* **backup:** automatiser les backups critiques ([#281](https://github.com/streamixs/cluster/issues/281)) ([da51452](https://github.com/streamixs/cluster/commit/da5145280e86bc50c8cab9f86093be8d2d4565d9))
+* **crowdsec:** ajouter la web UI ([#290](https://github.com/streamixs/cluster/issues/290)) ([ec207ce](https://github.com/streamixs/cluster/commit/ec207ceb76420b230ad03e61d9ab2e48dd19cd07))
+* **crowdsec:** appliquer le bouncer a tous les domaines ([#275](https://github.com/streamixs/cluster/issues/275)) ([ec544e1](https://github.com/streamixs/cluster/commit/ec544e13db198aa9e193a46a052632c997721791))
+* **crowdsec:** attacher le bouncer a HolyArrs en canary ([#274](https://github.com/streamixs/cluster/issues/274)) ([dbd6186](https://github.com/streamixs/cluster/commit/dbd61862a073c9df4e9b0e75aebc6a07beceba57))
+* **crowdsec:** deployer le moteur avec CNPG et blocklists ([#269](https://github.com/streamixs/cluster/issues/269)) ([e7b9eca](https://github.com/streamixs/cluster/commit/e7b9eca10c93520590692585f7fb1b800c638369))
+* **crowdsec:** installer le bouncer Traefik ([#273](https://github.com/streamixs/cluster/issues/273)) ([384c2be](https://github.com/streamixs/cluster/commit/384c2beacc1cbd1dc3381f2c9314597e4e34a0fa))
+* **goldilocks:** ajouter les recommandations VPA ([#293](https://github.com/streamixs/cluster/issues/293)) ([2860f3f](https://github.com/streamixs/cluster/commit/2860f3f49a8c95f4b660ec09a798dc3dfa0b9479))
+* **media:** ajouter HolyArrs ([#262](https://github.com/streamixs/cluster/issues/262)) ([7c0ac3f](https://github.com/streamixs/cluster/commit/7c0ac3f4a412c8e39fce4d3ad8b049e6f15f1390))
+* **media:** separer Plex et les qBittorrent par noeud ([#297](https://github.com/streamixs/cluster/issues/297)) ([95eb24f](https://github.com/streamixs/cluster/commit/95eb24fa3caea536719c715656f83c31a0b393cd))
+* **metrics:** ajouter metrics-server ([#292](https://github.com/streamixs/cluster/issues/292)) ([d1dcbf5](https://github.com/streamixs/cluster/commit/d1dcbf5a6692366daf5b6a5027617d90dbb803c3))
+* **trivy:** ajouter le scan de vulnerabilites ([#295](https://github.com/streamixs/cluster/issues/295)) ([41f1cb7](https://github.com/streamixs/cluster/commit/41f1cb7635d048f1dfc41ed4917a9b2549b3d2d5))
+
+
+### Bug Fixes
+
+* **argocd:** autoriser les depots Helm metrics-server et goldilocks ([#294](https://github.com/streamixs/cluster/issues/294)) ([7172fe2](https://github.com/streamixs/cluster/commit/7172fe212d516a9a7374cb409e34dddb2a8a4437))
+* **argocd:** ignorer le status des volumeClaimTemplates ([#257](https://github.com/streamixs/cluster/issues/257)) ([6a9b59d](https://github.com/streamixs/cluster/commit/6a9b59d45b0fe44e122fc7f8a3eae57d27991847))
+* **argocd:** ignorer les champs defaultes des volumeClaimTemplates ([#258](https://github.com/streamixs/cluster/issues/258)) ([975b7c6](https://github.com/streamixs/cluster/commit/975b7c6f9eba776df47535cd758328a16ec6792e))
+* **argocd:** preserver les certificats TLS de Cilium ([#259](https://github.com/streamixs/cluster/issues/259)) ([e4604a6](https://github.com/streamixs/cluster/commit/e4604a662413e4d5db94efde42cd86ec31e56367))
+* **cilium:** rollout un noeud a la fois ([#260](https://github.com/streamixs/cluster/issues/260)) ([b3b629d](https://github.com/streamixs/cluster/commit/b3b629d62c9d171f1ccd54e08b743b8372469a23))
+* **cilium:** sortir les certificats TLS du sync ArgoCD ([#261](https://github.com/streamixs/cluster/issues/261)) ([bd91149](https://github.com/streamixs/cluster/commit/bd911495d49b613d723d6b9c69629651c25efbb6))
+* **cnpg:** autoriser l'instance manager entre les replicas ([#289](https://github.com/streamixs/cluster/issues/289)) ([063e1c0](https://github.com/streamixs/cluster/commit/063e1c020e05bad7d557fcd2398da05b071f0b2d))
+* **crowdsec:** borner le nc de l'init container agent ([#272](https://github.com/streamixs/cluster/issues/272)) ([4527e53](https://github.com/streamixs/cluster/commit/4527e53cb67c5d6c3f7f7de0e0ff1c7c4899c678))
+* **crowdsec:** corriger l'agent et activer l'enrolement ([#271](https://github.com/streamixs/cluster/issues/271)) ([6329de7](https://github.com/streamixs/cluster/commit/6329de7cdd5d8609c27fa881b110860276158a1c))
+* **crowdsec:** epingler le secret LAPI via SOPS ([#291](https://github.com/streamixs/cluster/issues/291)) ([d7b3eb1](https://github.com/streamixs/cluster/commit/d7b3eb1dc892a5dcdf5164e5021309d97b37467b))
+* **crowdsec:** whitelister l IP publique de la maison ([#300](https://github.com/streamixs/cluster/issues/300)) ([a15bc56](https://github.com/streamixs/cluster/commit/a15bc565d6fbc085ac9e3e1a11fd815b24762b67))
+* **holyarrs:** eviter le conflit HOLYARRS_PORT ([#263](https://github.com/streamixs/cluster/issues/263)) ([0d210e2](https://github.com/streamixs/cluster/commit/0d210e2db6168b30aac420fd8b0da2f488cf7daf))
+* **holyarrs:** un seul montage NFS pour les hardlinks ([#264](https://github.com/streamixs/cluster/issues/264)) ([e26b573](https://github.com/streamixs/cluster/commit/e26b5739d13987fd9aa4cdfe840133a02351e659))
+* **longhorn:** renseigner spec.name du RecurringJob ([#284](https://github.com/streamixs/cluster/issues/284)) ([1b96d02](https://github.com/streamixs/cluster/commit/1b96d02463060e35afe92ccae48cda00591c6786))
+* **monitoring:** alerter sur l'etat des backups Longhorn ([#285](https://github.com/streamixs/cluster/issues/285)) ([082f462](https://github.com/streamixs/cluster/commit/082f462cc8f1187a4aefd12f4e92f9b45daeee7e))
+* **plex:** aligner Plex sur l'UID/GID 65534 ([#266](https://github.com/streamixs/cluster/issues/266)) ([34722be](https://github.com/streamixs/cluster/commit/34722be7a9105a14b3ac0de2385082cd98c01273))
+* **plex:** utiliser un tag d image existant ([#298](https://github.com/streamixs/cluster/issues/298)) ([8e50833](https://github.com/streamixs/cluster/commit/8e50833e3510618090fa341ea61d74b9c87f1184))
+* **radarr:** monter la NFS une seule fois pour les hardlinks ([#265](https://github.com/streamixs/cluster/issues/265)) ([6b552ff](https://github.com/streamixs/cluster/commit/6b552ff91dc1967418279a8b733712dd66df3403))
+* **securo:** adapter les overrides DB au chart 0.23.0 ([#254](https://github.com/streamixs/cluster/issues/254)) ([1d61111](https://github.com/streamixs/cluster/commit/1d6111118f4310698c878a1e78d63914da303c4f))
+* **securo:** autoriser la base a joindre MinIO ([#286](https://github.com/streamixs/cluster/issues/286)) ([dc0db9d](https://github.com/streamixs/cluster/commit/dc0db9d22dc1b628dd29e454419c7f30efd1e2f2))
+* **securo:** supprimer le pod de test du chart 0.23.0 ([#256](https://github.com/streamixs/cluster/issues/256)) ([9270aa6](https://github.com/streamixs/cluster/commit/9270aa6528caaa2c732594c6910630f270a78a74))
+* **sonarr,lidarr:** monter la NFS une seule fois pour les hardlinks ([#267](https://github.com/streamixs/cluster/issues/267)) ([7687e4c](https://github.com/streamixs/cluster/commit/7687e4c489d32f2d61a938653f45c3714f6a3e91))
+* **trivy:** accelerer le scan initial ([#296](https://github.com/streamixs/cluster/issues/296)) ([a6eaba8](https://github.com/streamixs/cluster/commit/a6eaba84a16abcec533479a5430def8a7ea246ac))
+
 ## [0.9.0](https://github.com/streamixs/cluster/compare/v0.8.0...v0.9.0) (2026-11-28)
 
 
