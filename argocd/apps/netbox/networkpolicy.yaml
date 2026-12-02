@@ -17,6 +17,15 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
+    # Job netbox-sync : lecture/ecriture de l API NetBox.
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: netbox
+            app.kubernetes.io/name: netbox-sync
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
   egress:
     - toEndpoints:
         - matchLabels:

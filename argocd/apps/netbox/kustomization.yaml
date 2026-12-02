@@ -9,6 +9,7 @@ resources:
   - valkey
   - networkpolicy.yaml
   - ingressroute.yaml
+  - sync
 
 generators:
   - generators/secret-generator.yaml
