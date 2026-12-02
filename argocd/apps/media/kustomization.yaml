@@ -5,6 +5,7 @@ namespace: media
 
 resources:
   - namespace.yaml
+  - limitrange.yaml
   - ../../base/media-pvc
   - ../../base/prowlarr
   - ../../base/sonarr

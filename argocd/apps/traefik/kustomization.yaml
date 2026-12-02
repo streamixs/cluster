@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: traefik
 
 resources:
+  - ../../base/limitrange
   - wildcard-certificate.yaml
 
 generators:

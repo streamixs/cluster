@@ -81,7 +81,23 @@ grafana:
     storageClassName: longhorn
     accessModes: ["ReadWriteOnce"]
     size: 5Gi
+  initChownData:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 16Mi
+      limits:
+        cpu: 50m
+        memory: 64Mi
   sidecar:
+    # Deux sidecars k8s-sidecar (dashboards + datasources): 93Mi observes.
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        cpu: 50m
+        memory: 128Mi
     dashboards:
       enabled: true
       label: grafana_dashboard
@@ -153,9 +169,27 @@ prometheusOperator:
     limits:
       cpu: 200m
       memory: 256Mi
+  # L'operateur injecte un config-reloader dans Prometheus et Alertmanager.
+  # Ces ressources couvrent aussi l'init-config-reloader; sans elles, le
+  # sidecar est BestEffort (0 partout).
+  prometheusConfigReloader:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+      limits:
+        cpu: 100m
+        memory: 128Mi
   admissionWebhooks:
     patch:
       enabled: true
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          cpu: 100m
+          memory: 128Mi
 
 kubeApiServer:
   enabled: true
@@ -174,5 +208,21 @@ coreDns:
 
 nodeExporter:
   enabled: true
+  # Sous-chart prometheus-node-exporter: 1-13m / 11-21Mi observes.
+prometheus-node-exporter:
+  resources:
+    requests:
+      cpu: 20m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
 kube-state-metrics:
   enabled: true
+  resources:
+    requests:
+      cpu: 20m
+      memory: 64Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi

@@ -30,6 +30,16 @@ loki:
   commonConfig:
     replication_factor: 1
 
+# Sidecar k8s-sidecar qui charge les regles Loki (loki-sc-rules).
+sidecar:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 64Mi
+    limits:
+      cpu: 50m
+      memory: 128Mi
+
 singleBinary:
   replicas: 1
   persistence:

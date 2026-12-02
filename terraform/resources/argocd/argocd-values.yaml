@@ -4,6 +4,13 @@ crds:
 server:
   service:
     type: ClusterIP
+  resources:
+    requests:
+      cpu: 20m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
 
 configs:
   params:
@@ -19,6 +26,15 @@ configs:
     policy.default: role:readonly
 
 controller:
+  # L'application-controller garde l'etat des Applications en memoire.
+  # 585Mi observes; request 768Mi pour absorber le cache ArgoCD.
+  resources:
+    requests:
+      cpu: 100m
+      memory: 768Mi
+    limits:
+      cpu: 500m
+      memory: 1536Mi
   extraArgs:
     # Le rendu Helm/Kustomize de monitoring depasse 60 s.
     # Doit rester superieur a ARGOCD_EXEC_TIMEOUT du repo-server.
@@ -58,6 +74,13 @@ repoServer:
       # Depuis KSOPS 4.4/4.5 l'image est distroless: plus de /bin/sh.
       # La sous-commande install copie ksops et kustomize dans le volume.
       command: ["/usr/local/bin/ksops", "install", "--with-kustomize", "/custom-tools"]
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          cpu: 100m
+          memory: 128Mi
       volumeMounts:
         - mountPath: /custom-tools
           name: custom-tools
@@ -77,3 +100,39 @@ repoServer:
     # Le rendu kustomize/Helm de monitoring depasse le defaut de 90 s.
     - name: ARGOCD_EXEC_TIMEOUT
       value: "300s"
+
+redis:
+  resources:
+    requests:
+      cpu: 20m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+dex:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
+
+notifications:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
+
+applicationSet:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi

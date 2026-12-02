@@ -65,6 +65,7 @@ La procédure détaillée et les commandes `talosctl` exactes sont dans
 - [`docs/argocd-oidc.md`](docs/argocd-oidc.md) — OIDC Pocket-ID et RBAC ArgoCD.
 - [`docs/network-policies.md`](docs/network-policies.md) — CiliumNetworkPolicy et PSS.
 - [`docs/inventory.md`](docs/inventory.md) — nœuds, IPs, domaines, ports.
+- [`docs/resource-guardrails.md`](docs/resource-guardrails.md) — requests, limites, LimitRange et Phase 2.
 - [`docs/scripts.md`](docs/scripts.md) — rotation ArgoCD/SOPS.
 - [`docs/hardlinks-media.md`](docs/hardlinks-media.md) — montage NFS unique, hardlinks et permissions.
 - [`docs/crowdsec.md`](docs/crowdsec.md) — detection CrowdSec, CNPG, Console et blocklists.

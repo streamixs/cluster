@@ -17,6 +17,14 @@ postgresql:
 # contenu est reconstructible et ne justifie pas un operateur.
 redis:
   enabled: true
+  # Cache et broker Celery: petit, mais il ne doit pas etre BestEffort.
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
 
 # Exposition par IngressRoute Traefik + middleware forward-auth, comme les
 # autres UI sensibles. On desactive les deux mecanismes du chart.

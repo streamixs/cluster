@@ -78,8 +78,13 @@
 - [ ] `oauth2-proxy` : restreindre les emails (`email-domain`/`allowed-group`)
       au lieu de `*`.
 - [ ] Traefik : anti-affinité required ou topologySpreadConstraints.
-- [ ] Resources + priorityClass : Traefik, Cilium, cert-manager, ArgoCD,
-      Longhorn.
+- [x] Resources : Traefik, Cilium, cert-manager, ArgoCD, Longhorn, monitoring,
+      Immich, Securo, sidecars et jobs (Phase 1, voir
+      `docs/resource-guardrails.md`).
+- [ ] PriorityClass : Traefik, Cilium, cert-manager, ArgoCD, Longhorn, CNPG,
+      monitoring.
+- [ ] Phase 2 ressources : Plex, qBittorrent, NetBox web, Grafana, Prometheus,
+      Hermes, repo-server ArgoCD.
 - [ ] Longhorn : réactiver `preUpgradeChecker` ou documenter le contournement.
 - [x] Traefik : chart `40.3.0` → `42.4.3` (Traefik `v3.7.20`), fait le
       2026-11-27. App en sync manuelle.

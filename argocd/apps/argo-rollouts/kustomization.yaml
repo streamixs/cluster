@@ -6,4 +6,27 @@ kind: Kustomization
 # syncs a deux dates donnent deux versions, et rien n'apparait dans Git.
 # Renovate suit cette URL via le custom manager github-releases.
 resources:
+  - ../../base/limitrange
   - https://github.com/argoproj/argo-rollouts/releases/download/v1.10.2/install.yaml
+
+patches:
+  - target:
+      kind: Deployment
+      name: argo-rollouts
+    patch: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: argo-rollouts
+      spec:
+        template:
+          spec:
+            containers:
+              - name: argo-rollouts
+                resources:
+                  requests:
+                    cpu: 10m
+                    memory: 32Mi
+                  limits:
+                    cpu: 100m
+                    memory: 128Mi

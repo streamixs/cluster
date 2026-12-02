@@ -1,0 +1,28 @@
+# Longhorn cree dynamiquement les pods CSI, engine-image, instance-manager
+# et share-manager. Le chart 1.7.2 n'expose pas leurs ressources: le
+# LimitRange est le seul filet de securite qui les couvre.
+#
+# instance-manager consomme ~1,2Gi et peut monter pendant un rebuild de
+# replica; 3Gi de limite laisse de la marge sans plafonner les autres pods
+# a une valeur trop basse. Les requetes restent minimales: ces pods sont
+# longs a replanifier et le scheduler ne doit pas etre bloque par un
+# instance-manager.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: default-limits
+spec:
+  limits:
+    - type: Container
+      defaultRequest:
+        cpu: 20m
+        memory: 64Mi
+      default:
+        cpu: "2"
+        memory: 3Gi
+      min:
+        cpu: 5m
+        memory: 16Mi
+      max:
+        cpu: "4"
+        memory: 8Gi

@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: auth
 
 resources:
+  - ../../base/limitrange
   - namespace.yaml
   # A2 : oauth2-proxy remplace traefik-forward-auth. Le nom du dossier/app
   # ArgoCD reste `traefik-forward-auth` pour eviter un remplacement

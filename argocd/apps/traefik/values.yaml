@@ -11,6 +11,17 @@ service:
     allocateLoadBalancerNodePorts: false
 deployment:
   replicas: 3
+
+# Traefik est sur le chemin critique de tous les ingress. Request minimale
+# (3 replicas), limite large pour absorber les pics de connexions.
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: "1"
+    memory: 512Mi
+
 affinity:
   podAntiAffinity:
     # Preferred et non required : avec 3 workers et 3 replicas, le scheduler

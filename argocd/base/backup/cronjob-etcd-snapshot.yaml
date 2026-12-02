@@ -29,6 +29,13 @@ spec:
               image: rclone/rclone:1.71.2
               imagePullPolicy: IfNotPresent
               workingDir: /tmp
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  cpu: 100m
+                  memory: 128Mi
               command:
                 - sh
                 - -c
@@ -86,6 +93,13 @@ spec:
               image: ghcr.io/siderolabs/talos-backup:v0.1.0
               imagePullPolicy: IfNotPresent
               workingDir: /tmp
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 128Mi
+                limits:
+                  cpu: 500m
+                  memory: 512Mi
               command:
                 - /talos-backup
               env:

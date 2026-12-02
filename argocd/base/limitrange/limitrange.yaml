@@ -1,0 +1,28 @@
+# Filet de securite pour les conteneurs qui oublient leurs ressources.
+# Le LimitRange ne s'applique qu'a l'admission des nouveaux pods: les pods
+# deja en cours ne sont pas modifies et ne redemarrent pas au sync.
+#
+# Les valeurs par defaut restent volontairement basses. Elles couvrent les
+# sidecars et les controleurs; les workloads critiques ont des ressources
+# explicites dans leurs manifests ou leurs values Helm.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: default-limits
+spec:
+  limits:
+    - type: Container
+      defaultRequest:
+        cpu: 20m
+        memory: 64Mi
+      default:
+        cpu: 500m
+        memory: 512Mi
+      min:
+        cpu: 5m
+        memory: 16Mi
+      # Plafond large: il doit accepter Plex (8 CPU / 8Gi) et les futurs
+      # profils memoire des bases. Ce n'est pas un quota de namespace.
+      max:
+        cpu: "16"
+        memory: 16Gi

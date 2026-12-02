@@ -33,6 +33,17 @@ immich:
 
 valkey:
   enabled: true
+  controllers:
+    main:
+      containers:
+        main:
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
   persistence:
     data:
       enabled: true
@@ -50,6 +61,16 @@ server:
           image:
             repository: ghcr.io/immich-app/immich-server
             pullPolicy: IfNotPresent
+          # Le serveur garde en memoire les metadonnees et les thumbnails.
+          # Request au-dessus du P95 observe (~974Mi), limite 2,5Gi pour les
+          # imports et les gros albums.
+          resources:
+            requests:
+              cpu: 100m
+              memory: 1.5Gi
+            limits:
+              cpu: "1"
+              memory: 2.5Gi
   ingress:
     main:
       enabled: false
@@ -64,6 +85,13 @@ machine-learning:
           image:
             repository: ghcr.io/immich-app/immich-machine-learning
             pullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
   persistence:
     cache:
       enabled: true
