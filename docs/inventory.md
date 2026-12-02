@@ -77,7 +77,6 @@
 | `qui.streamixs.com` | Qui | forward-auth |
 | `tautulli.streamixs.com` | Tautulli | forward-auth |
 | `mixarr.streamixs.com` | Mixarr | forward-auth |
-| `holyarrs.streamixs.com` | HolyArrs | native (owner + invitations, OIDC Pocket-ID optionnel) |
 
 ## Ports notables
 
@@ -90,7 +89,6 @@
 - ArgoCD server : 80/443 (HTTP interne, `server.insecure: true`).
 - oauth2-proxy : 4180 (auth), 44180 (metrics).
 - metrics-server : 443 (API `metrics.k8s.io`), 10250 (scrape kubelet).
-- HolyArrs : 6262 (ClusterIP, exposé via Traefik).
 
 Plex, qBittorrent et qBittorrent-seed ont une anti-affinite `required` par
 hostname : ils occupent chacun un worker distinct. Avec 3 workers, la perte
@@ -105,7 +103,6 @@ d'un noeud laisse le pod deplace en `Pending` jusqu'au retour du noeud.
 | Secrets SOPS | fichiers `*.sops.yaml` et `*/secrets/*.yaml` |
 | State Terraform | `terraform/terraform.tfstate` (local, contient des secrets) |
 | Client secret OIDC ArgoCD | `.config/argocd-oidc-secret` (gitignored) + state Terraform |
-| Mot de passe owner HolyArrs | `argocd/base/holyarrs/secrets/holyarrs-secret.yaml` (SOPS) |
 | Secrets Talos | `talos/prod/talsecret.sops.yaml` (chiffré) |
 
 ## Vérifications

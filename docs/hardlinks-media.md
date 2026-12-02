@@ -33,7 +33,6 @@ volumeMounts:
 | Radarr | `/movies` → `/data/movies`, `/downloads` → `/data/downloads` |
 | Sonarr | `/tv` → `/data/tv`, `/downloads` → `/data/downloads` |
 | Lidarr | `/music` → `/data/music`, `/downloads` → `/data/downloads` |
-| HolyArrs | montage direct de `/data`, sans symlink |
 
 Plex ne crée pas de hardlink : il peut conserver ses `subPath` en lecture
 seule (`/movies`, `/tv`, `/music`).

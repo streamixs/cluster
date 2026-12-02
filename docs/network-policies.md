@@ -24,12 +24,10 @@ Si une app utilise un nouveau dépôt, ajouter son domaine dans la règle
 `toFQDNs` du `argocd-repo-server`, puis l'URL dans les `sourceRepos` de
 `argocd/projects/platform.yaml`.
 
-### HolyArrs (`media`)
+### `media`
 
-`argocd/base/holyarrs/policies.yaml` est la première policy du namespace
-`media`. Elle n'autorise en ingress que Traefik, le kubelet et les autres pods
-`media` ; en egress, DNS, le namespace `media` et les ports 80/443/25/465/587
-vers l'extérieur. Les autres apps `media` restent sans policy.
+Le namespace `media` n'a pas de CiliumNetworkPolicy globale : les apps media
+restent ouvertes. C'est un chantier du backlog (`TODO.md`).
 
 ### Limites
 
