@@ -25,3 +25,7 @@ argocd/**/charts/
 
 # Worktrees git crees par Claude Code — depots imbriques, jamais a committer
 .claude/worktrees/
+
+# Python bytecode
+__pycache__/
+*.pyc
