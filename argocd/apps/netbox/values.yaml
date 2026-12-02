@@ -8,6 +8,10 @@ allowedHosts:
   # Acces de secours par port-forward avant l'IngressRoute.
   - localhost
   - 127.0.0.1
+  # Appels in-cluster du job netbox-sync.
+  - netbox
+  - netbox.netbox.svc
+  - netbox.netbox.svc.cluster.local
 csrf:
   trustedOrigins:
     - https://netbox.streamixs.com
