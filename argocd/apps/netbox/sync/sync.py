@@ -28,7 +28,7 @@ K8S_TOKEN = open("/var/run/secrets/kubernetes.io/serviceaccount/token", encoding
 K8S_CA = "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
 K8S_CTX = ssl.create_default_context(cafile=K8S_CA)
 
-TAGS = ["netbox-sync"]
+TAG_IDS = {}
 
 
 def request_json(url, headers=None, method="GET", body=None, verify=True, timeout=25, context=None):
@@ -78,14 +78,25 @@ def upsert(path, lookup, payload):
     if found:
         obj = found[0]
         # Only update objects we manage; do not touch manual objects.
-        if "netbox-sync" in (obj.get("tags") or []):
+        managed = any(t.get("id") == TAG_IDS.get("netbox-sync") for t in (obj.get("tags") or []))
+        if managed:
             nb("PATCH", f"{path}{obj['id']}/", payload)
         return obj
     return nb("POST", path, payload)
 
 
+def ensure_tag(name):
+    found = nb_list("/api/extras/tags/", {"slug": name})
+    if found:
+        return found[0]["id"]
+    obj = nb("POST", "/api/extras/tags/", {
+        "name": name, "slug": name, "color": "9e9e9e",
+    })
+    return obj["id"]
+
+
 def tag_payload(*extra):
-    return TAGS + list(extra)
+    return [TAG_IDS["netbox-sync"]] + [TAG_IDS[name] for name in extra if name in TAG_IDS]
 
 
 def ensure_site():
@@ -225,6 +236,8 @@ def k8s_items(path):
 
 def main():
     print("netbox-sync starting", flush=True)
+    for tag in ("netbox-sync", "proxmox", "k8s", "truenas", "cilium-lb", "ingress"):
+        TAG_IDS[tag] = ensure_tag(tag)
     site = ensure_site()
     site_id = site["id"]
     prefix = upsert("/api/ipam/prefixes/", {"prefix": "192.168.1.0/24"}, {
