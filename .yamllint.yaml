@@ -34,6 +34,7 @@ ignore: |
   argocd/apps/netbox/secrets/netbox-config.yaml
   argocd/apps/netbox/secrets/netbox-superuser.yaml
   argocd/apps/netbox/secrets/netbox-valkey.yaml
+  argocd/apps/netbox/secrets/netbox-oidc.yaml
   argocd/apps/netbox/postgres/secrets/minio-backup-credentials.yaml
   argocd/apps/traefik/secrets/crowdsec-bouncer-key.yaml
   argocd/base/monitoring/dashboards/trivy-operator.yaml
