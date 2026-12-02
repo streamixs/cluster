@@ -28,16 +28,23 @@ limites connues.
 
 | Namespace(s) | `defaultRequest` | `default` (limites) | `max` |
 |---|---|---|---|
-| generique (argocd, auth, backup, cnpg-system, crowdsec, goldilocks, hermes, immich, metrics-server, monitoring, netbox, securo, traefik, trivy-system, argo-rollouts, kube-system) | 20m / 64Mi | 500m / 512Mi | 16 CPU / 16Gi |
+| generique (auth, backup, cnpg-system, crowdsec, goldilocks, hermes, immich, metrics-server, monitoring, netbox, securo, traefik, trivy-system, argo-rollouts, kube-system) | 20m / 64Mi | 500m / 512Mi | 16 CPU / 16Gi |
+| argocd | 100m / 256Mi | 1 CPU / 2Gi | 8 CPU / 8Gi |
 | media | 20m / 64Mi | 2 CPU / 512Mi | 8 CPU / 8Gi |
 | longhorn-system | 20m / 64Mi | 2 CPU / 3Gi | 4 CPU / 8Gi |
 
-Le LimitRange generique est dans `argocd/base/limitrange/`. Les deux cas
-particuliers sont dans `argocd/apps/media/limitrange.yaml` et
+Le LimitRange generique est dans `argocd/base/limitrange/`. Les cas
+particuliers sont dans `argocd/apps/argocd/limitrange.yaml`,
+`argocd/apps/media/limitrange.yaml` et
 `argocd/apps/longhorn/limitrange.yaml`.
 
 ### Pourquoi ces exceptions
 
+- **argocd** : l'installation est pilotee par Terraform. Le LimitRange peut
+  etre synchronise avant `terraform apply`, et l'application-controller
+  consomme ~585Mi sans ressources dans son StatefulSet. Un plafond generique
+  de 512Mi le ferait OOM au premier redemarrage; le plafond local est donc de
+  2Gi, au-dessus des 1,5Gi des values Terraform.
 - **media** : qBittorrent et Plex sont bursty. Un recheck ou un flux Plex peut
   utiliser plusieurs coeurs; le defaut generique de 500m les briderait. Le
   LimitRange fournit 2 CPU de limite aux pods qBittorrent qui n'ont pas encore

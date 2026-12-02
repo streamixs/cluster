@@ -1,0 +1,25 @@
+# ArgoCD est installe par Terraform, pas par cette Application: le sync du
+# LimitRange peut arriver avant `terraform apply`. L'application-controller
+# consomme ~585Mi et n'a pas de ressources dans son StatefulSet tant que les
+# values Terraform ne sont pas appliquees. Un plafond generique de 512Mi le
+# ferait OOM au premier redemarrage. Ce LimitRange local garde donc une
+# limite de 2Gi, compatible avec les values Terraform (1,5Gi).
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: default-limits
+spec:
+  limits:
+    - type: Container
+      defaultRequest:
+        cpu: 100m
+        memory: 256Mi
+      default:
+        cpu: "1"
+        memory: 2Gi
+      min:
+        cpu: 5m
+        memory: 16Mi
+      max:
+        cpu: "8"
+        memory: 8Gi

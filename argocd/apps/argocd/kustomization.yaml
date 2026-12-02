@@ -4,6 +4,6 @@ kind: Kustomization
 namespace: argocd
 
 resources:
-  - ../../base/limitrange
+  - limitrange.yaml
   - ingressroute.yaml
   - networkpolicies.yaml
