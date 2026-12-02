@@ -3,12 +3,19 @@ service:
     lbipam.cilium.io/ips: "192.168.1.210"
   spec:
     type: LoadBalancer
-    externalTrafficPolicy: Cluster
+    # Local preserve l'IP cliente reelle : sans cela, Cilium SNAT le trafic
+    # entrant vers l'IP cilium_host (10.244.x.x) et CrowdSec bannit cette IP,
+    # ce qui bloque tous les ingress. Un pod Traefik doit exister sur chaque
+    # worker pour que le leader L2 ait toujours un endpoint local.
+    externalTrafficPolicy: Local
     allocateLoadBalancerNodePorts: false
 deployment:
-  replicas: 2
+  replicas: 3
 affinity:
   podAntiAffinity:
+    # Preferred et non required : avec 3 workers et 3 replicas, le scheduler
+    # repartit un pod par worker, mais autorise la colocalisation en mode
+    # degrade. Local exige un pod sur le leader L2 ; les 3 workers en ont un.
     preferredDuringSchedulingIgnoredDuringExecution:
       - weight: 100
         podAffinityTerm:

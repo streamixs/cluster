@@ -136,6 +136,10 @@ config:
             - "86.206.31.152"
           cidr:
             - "192.168.1.0/24"
+            # IP cilium_host/SNAT et services internes : ne jamais bannir
+            # une IP d'infrastructure. Les vraies IP clientes restent filtrees.
+            - "10.244.0.0/16"
+            - "10.96.0.0/12"
 
 appsec:
   enabled: false
