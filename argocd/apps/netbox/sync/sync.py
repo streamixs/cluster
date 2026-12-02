@@ -381,8 +381,11 @@ def main():
             ip = lb_by_key.get((ns, svc_name)) or lb_by_key.get(("traefik", "traefik"), "")
             ip_ids = []
             if ip:
-                ip_obj = ensure_ip(f"{ip}/32", f"Kubernetes service {ns}/{svc_name}", role="vip", extra_tags=["k8s", "cilium-lb"])
-                ip_ids = [ip_obj["id"]]
+                # La VIP est creee par le service LoadBalancer ; ne pas
+                # reecrire sa description avec le host de l IngressRoute.
+                found_ip = nb_list("/api/ipam/ip-addresses/", {"address": f"{ip}/32"})
+                if found_ip:
+                    ip_ids = [found_ip[0]["id"]]
             for host in hosts:
                 ensure_service(f"ingress/{host}", k8s_vm["id"], [443], "tcp", f"{host} -> {ns}/{svc_name or name}", ip_ids, ["k8s", "ingress"])
     print("k8s ingressroutes synced", flush=True)
