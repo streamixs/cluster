@@ -5,10 +5,14 @@ Idempotent: objects are looked up by natural key before creation. Objects
 managed here are tagged netbox-sync. Errors on one source do not stop others.
 No secret is logged.
 """
+import base64
+import datetime
 import json
 import os
 import re
+import socket
 import ssl
+import struct
 import sys
 import urllib.error
 import urllib.parse
@@ -48,6 +52,117 @@ def request_json(url, headers=None, method="GET", body=None, verify=True, timeou
     except Exception as exc:
         print(f"ERR {url}: {type(exc).__name__}: {exc}", flush=True)
         return 0, None
+
+
+class WsRpc:
+    """Minimal JSON-RPC 2.0 over WebSocket client (stdlib only).
+
+    TrueNAS 25.10 only enforces role-based API key permissions on the
+    JSON-RPC/WebSocket API. The legacy REST API ignores roles and returns
+    403 for every non-admin key.
+    """
+
+    def __init__(self, host, port=443, path="/api/current", verify=False, timeout=20):
+        ctx = ssl.create_default_context() if verify else ssl._create_unverified_context()
+        raw = socket.create_connection((host, port), timeout=timeout)
+        raw.settimeout(timeout)
+        self.sock = ctx.wrap_socket(raw, server_hostname=host)
+        key = base64.b64encode(os.urandom(16)).decode()
+        handshake = (
+            f"GET {path} HTTP/1.1\r\nHost: {host}\r\nUpgrade: websocket\r\n"
+            f"Connection: Upgrade\r\nSec-WebSocket-Key: {key}\r\n"
+            f"Sec-WebSocket-Version: 13\r\nOrigin: https://{host}\r\n\r\n"
+        )
+        self.sock.sendall(handshake.encode())
+        buf = b""
+        while b"\r\n\r\n" not in buf:
+            chunk = self.sock.recv(4096)
+            if not chunk:
+                raise RuntimeError("websocket closed during handshake")
+            buf += chunk
+        head, _, rest = buf.partition(b"\r\n\r\n")
+        status = head.split(b"\r\n", 1)[0]
+        if b" 101 " not in status:
+            raise RuntimeError(f"websocket handshake failed: {status.decode(errors='replace')}")
+        self.buf = rest
+        self.next_id = 0
+
+    def _read_exact(self, size):
+        while len(self.buf) < size:
+            chunk = self.sock.recv(65536)
+            if not chunk:
+                raise RuntimeError("websocket closed")
+            self.buf += chunk
+        data, self.buf = self.buf[:size], self.buf[size:]
+        return data
+
+    def _send_frame(self, opcode, payload):
+        header = bytearray([0x80 | opcode])
+        size = len(payload)
+        if size < 126:
+            header.append(0x80 | size)
+        elif size < 65536:
+            header.append(0x80 | 126)
+            header += struct.pack(">H", size)
+        else:
+            header.append(0x80 | 127)
+            header += struct.pack(">Q", size)
+        mask = os.urandom(4)
+        header += mask
+        masked = bytes(byte ^ mask[i % 4] for i, byte in enumerate(payload))
+        self.sock.sendall(bytes(header) + masked)
+
+    def _recv_text(self):
+        fragments = b""
+        while True:
+            first, second = self._read_exact(2)
+            fin = first & 0x80
+            opcode = first & 0x0F
+            masked = second & 0x80
+            size = second & 0x7F
+            if size == 126:
+                size = struct.unpack(">H", self._read_exact(2))[0]
+            elif size == 127:
+                size = struct.unpack(">Q", self._read_exact(8))[0]
+            mask = self._read_exact(4) if masked else None
+            payload = self._read_exact(size)
+            if mask:
+                payload = bytes(byte ^ mask[i % 4] for i, byte in enumerate(payload))
+            if opcode == 0x9:
+                self._send_frame(0xA, payload)
+                continue
+            if opcode == 0xA:
+                continue
+            if opcode == 0x8:
+                raise RuntimeError("websocket closed by peer")
+            if opcode not in (0x0, 0x1):
+                raise RuntimeError(f"unexpected websocket opcode {opcode}")
+            fragments += payload
+            if fin:
+                return fragments.decode()
+
+    def call(self, method, params=None):
+        self.next_id += 1
+        self._send_frame(0x1, json.dumps({
+            "jsonrpc": "2.0", "id": self.next_id, "method": method, "params": params or [],
+        }).encode())
+        while True:
+            message = json.loads(self._recv_text())
+            if message.get("id") != self.next_id:
+                continue
+            if "error" in message:
+                raise RuntimeError(f"{method}: {json.dumps(message['error'])[:300]}")
+            return message.get("result")
+
+    def close(self):
+        try:
+            self._send_frame(0x8, b"")
+        except Exception:
+            pass
+        try:
+            self.sock.close()
+        except Exception:
+            pass
 
 
 def nb_headers():
@@ -306,20 +421,54 @@ def main():
         iface = ensure_interface(tn["id"], "eth0", "1000base-t")
         ensure_ip(f"{tn_host}/24", "TrueNAS management", assigned_object_type="dcim.interface", assigned_object_id=iface["id"], extra_tags=["truenas"])
         if TN_KEY:
-            status, info = request_json(
-                f"{TN_URL}/api/v2.0/system/info",
-                headers={"Authorization": f"Bearer {TN_KEY}"},
-                verify=TN_VERIFY,
-            )
-            if status == 200 and info:
-                status, shares = request_json(
-                    f"{TN_URL}/api/v2.0/sharing/nfs",
-                    headers={"Authorization": f"Bearer {TN_KEY}"},
-                    verify=TN_VERIFY,
-                )
-                paths = []
-                if status == 200 and shares:
-                    paths = [s.get("path", "") for s in shares if s.get("path")]
+            ws = None
+            try:
+                tn_parsed = urllib.parse.urlparse(TN_URL)
+                ws = WsRpc(tn_host, tn_parsed.port or 443, verify=TN_VERIFY)
+                ws.call("auth.login_with_api_key", [TN_KEY])
+                info = ws.call("system.info") or {}
+                pools = ws.call("pool.query", [[], {
+                    "select": ["name", "status", "size", "allocated"],
+                }]) or []
+                datasets = ws.call("pool.dataset.query", [[["type", "=", "FILESYSTEM"]], {
+                    "select": ["name", "mountpoint", "used", "available"],
+                }]) or []
+                shares = ws.call("sharing.nfs.query", [[], {
+                    "select": ["path", "hosts", "enabled"],
+                }]) or []
+
+                def parsed(value):
+                    return value.get("parsed") if isinstance(value, dict) else None
+
+                context = {
+                    "source": "netbox-sync",
+                    "collected_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+                    "version": info.get("version"),
+                    "pools": [{
+                        "name": pool.get("name"),
+                        "status": pool.get("status"),
+                        "size_bytes": pool.get("size"),
+                        "allocated_bytes": pool.get("allocated"),
+                    } for pool in pools],
+                    "datasets": [{
+                        "name": dataset.get("name"),
+                        "mountpoint": dataset.get("mountpoint"),
+                        "used_bytes": parsed(dataset.get("used")),
+                        "available_bytes": parsed(dataset.get("available")),
+                    } for dataset in datasets[:100]],
+                    "nfs_exports": [{
+                        "path": share.get("path"),
+                        "hosts": share.get("hosts") or [],
+                        "enabled": share.get("enabled"),
+                    } for share in shares],
+                }
+                existing = nb("GET", f"/api/dcim/devices/{tn['id']}/").get("local_context_data") or {}
+                if not isinstance(existing, dict):
+                    existing = {}
+                existing["truenas"] = context
+                nb("PATCH", f"/api/dcim/devices/{tn['id']}/", {"local_context_data": existing})
+
+                paths = [share.get("path", "") for share in shares if share.get("enabled", True) and share.get("path")]
                 ensure_service(
                     "nfs",
                     None,
@@ -329,9 +478,12 @@ def main():
                     extra_tags=["truenas"],
                     device_id=tn["id"],
                 )
-                print("truenas API synced", flush=True)
-            else:
-                print(f"truenas API unavailable (status={status}); device only", flush=True)
+                print(f"truenas API synced ({len(pools)} pools, {len(datasets)} datasets, {len(shares)} NFS)", flush=True)
+            except Exception as exc:
+                print(f"truenas API unavailable: {type(exc).__name__}: {exc}; device only", flush=True)
+            finally:
+                if ws:
+                    ws.close()
 
     # Kubernetes cluster and nodes
     k8s_cluster_type = ensure_cluster_type("Kubernetes", "kubernetes")
