@@ -47,6 +47,9 @@ spec:
         - ports:
             - port: "6379"
               protocol: TCP
+    # L'init container wait-for-backend utilise kubectl pour attendre NetBox.
+    - toEntities:
+        - kube-apiserver
     - toFQDNs:
         - matchName: auth.streamixs.com
       toPorts:
