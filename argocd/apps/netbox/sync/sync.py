@@ -210,16 +210,16 @@ def ensure_service(name, vm_id, ports, protocol, description, ip_ids=None, extra
         "ipaddresses": ip_ids or [],
         "tags": tag_payload(*(extra_tags or [])),
     }
-    lookup = {"name": name}
     if vm_id:
-        payload["virtual_machine"] = vm_id
-        lookup["virtual_machine_id"] = vm_id
+        payload["parent_object_type"] = "virtualization.virtualmachine"
+        payload["parent_object_id"] = vm_id
     elif device_id:
-        payload["device"] = device_id
-        lookup["device_id"] = device_id
+        payload["parent_object_type"] = "dcim.device"
+        payload["parent_object_id"] = device_id
     else:
         raise ValueError("service requires vm_id or device_id")
-    return upsert("/api/ipam/services/", lookup, payload)
+    # Les noms des services crees ici sont uniques (ns/svc, ingress/host, nfs).
+    return upsert("/api/ipam/services/", {"name": name}, payload)
 
 
 def k8s(path):
