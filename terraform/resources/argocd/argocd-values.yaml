@@ -7,7 +7,7 @@ server:
   resources:
     requests:
       cpu: 20m
-      memory: 64Mi
+      memory: 128Mi
     limits:
       cpu: 200m
       memory: 256Mi
@@ -27,11 +27,11 @@ configs:
 
 controller:
   # L'application-controller garde l'etat des Applications en memoire.
-  # 585Mi observes; request 768Mi pour absorber le cache ArgoCD.
+  # VPA target ~1,04Gi; request 1Gi pour absorber le cache ArgoCD.
   resources:
     requests:
       cpu: 100m
-      memory: 768Mi
+      memory: 1Gi
     limits:
       cpu: 500m
       memory: 1536Mi
@@ -53,11 +53,11 @@ repoServer:
   replicas: 2
   resources:
     requests:
-      cpu: 250m
-      memory: 512Mi
+      cpu: 50m
+      memory: 256Mi
     limits:
-      cpu: 2000m
-      memory: 2Gi
+      cpu: 1000m
+      memory: 1Gi
   # Use init containers to configure custom tooling
   # https://argoproj.github.io/argo-cd/operator-manual/custom_tools/
   volumes:
@@ -104,8 +104,8 @@ repoServer:
 redis:
   resources:
     requests:
-      cpu: 20m
-      memory: 64Mi
+      cpu: 25m
+      memory: 100Mi
     limits:
       cpu: 200m
       memory: 128Mi

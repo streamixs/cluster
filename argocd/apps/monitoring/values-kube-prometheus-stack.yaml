@@ -127,7 +127,7 @@ grafana:
   resources:
     requests:
       cpu: 50m
-      memory: 128Mi
+      memory: 384Mi
     limits:
       cpu: 500m
       memory: 512Mi
@@ -160,8 +160,8 @@ prometheus:
               storage: 50Gi
     resources:
       requests:
-        cpu: 250m
-        memory: 1Gi
+        cpu: 300m
+        memory: 1.5Gi
       limits:
         cpu: 2000m
         memory: 4Gi

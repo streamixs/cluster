@@ -70,16 +70,24 @@ particuliers sont dans `argocd/apps/argocd/limitrange.yaml`,
 | Longhorn manager | 50m / 384Mi | 200m / 512Mi |
 | Longhorn driver-deployer et UI | 10m / 32Mi | 100m / 128Mi |
 | Longhorn jobs post-upgrade/uninstall | 10m / 32Mi | 100m / 128Mi |
-| ArgoCD controller | 100m / 768Mi | 500m / 1,5Gi |
-| ArgoCD server | 20m / 64Mi | 200m / 256Mi |
-| ArgoCD repo-server (existant) | 250m / 512Mi | 2 CPU / 2Gi |
+| ArgoCD controller | 100m / 1Gi | 500m / 1,5Gi |
+| ArgoCD server | 20m / 128Mi | 200m / 256Mi |
+| ArgoCD repo-server | 50m / 256Mi | 1 CPU / 1Gi |
 | ArgoCD repo-server init KSOPS | 10m / 32Mi | 100m / 128Mi |
-| ArgoCD redis, dex, notifications, applicationSet | 10-20m / 32-64Mi | 100-200m / 128Mi |
+| ArgoCD redis | 25m / 100Mi | 200m / 128Mi |
+| ArgoCD dex, notifications, applicationSet | 10m / 32Mi | 100m / 128Mi |
+| NetBox web | 50m / 512Mi | 500m / 2Gi |
+| NetBox worker | 50m / 384Mi | 500m / 768Mi |
+| NetBox valkey | 50m / 100Mi | 200m / 128Mi |
+| NetBox sync | 100m / 128Mi | 500m / 512Mi |
 | Immich server | 100m / 1,5Gi | 1 CPU / 2,5Gi |
 | Immich machine-learning | 100m / 256Mi | 1 CPU / 512Mi |
 | Immich valkey | 50m / 64Mi | 200m / 128Mi |
 | Securo redis | 50m / 64Mi | 200m / 128Mi |
+| Grafana | 50m / 384Mi | 500m / 512Mi |
 | Grafana sidecars | 10m / 64Mi | 200m / 128Mi |
+| Prometheus | 300m / 1,5Gi | 2 CPU / 4Gi |
+| Promtail | 50m / 128Mi | 200m / 256Mi |
 | Goldilocks controller | 25m / 128Mi | 500m / 256Mi |
 | kube-state-metrics | 20m / 64Mi | 100m / 128Mi |
 | node-exporter | 20m / 32Mi | 500m / 128Mi |
@@ -92,7 +100,7 @@ particuliers sont dans `argocd/apps/argocd/limitrange.yaml`,
 | CrowdSec wait-for-db / wait-for-lapi | 10m / 16Mi - 5m / 16Mi | 100m / 64Mi - 100m / 50Mi |
 | CrowdSec web UI bootstrap | 50m / 64Mi | 200m / 128Mi |
 | Jellyseerr fix-permissions | 10m / 16Mi | 50m / 64Mi |
-| Hermes | 250m / 1Gi | 2 CPU / 4Gi |
+| Hermes | 50m / 1,5Gi | 2 CPU / 2Gi |
 | Plex | 1 CPU / 1,5Gi | 8 CPU / 6Gi + i915 |
 | qBittorrent | 250m / 1Gi | 2 CPU / 6Gi |
 | qBittorrent-seed | 300m / 1Gi | 2 CPU / 6Gi |
