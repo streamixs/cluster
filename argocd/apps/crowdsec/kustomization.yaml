@@ -62,8 +62,8 @@ patches:
               - name: wait-for-lapi-and-register
                 resources:
                   requests:
-                    cpu: 1m
-                    memory: 10Mi
+                    cpu: 5m
+                    memory: 16Mi
                   limits:
                     cpu: 100m
                     memory: 50Mi
