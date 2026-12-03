@@ -1,0 +1,15 @@
+# cert-manager tourne avec 3 replicas de controller : on autorise un drain
+# a en perturber un seul a la fois. cainjector et webhook sont a un replica;
+# un PDB minAvailable=1 bloquerait les drains, donc ils ne sont pas couverts.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: cert-manager-controller
+  namespace: kube-system
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: cert-manager
+      app.kubernetes.io/instance: cert-manager
+      app.kubernetes.io/component: controller

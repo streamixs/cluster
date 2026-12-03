@@ -1,0 +1,44 @@
+# Classes de priorite pour le cluster.
+#
+# Les charges systeme gardent les classes built-in :
+#   - Cilium agent/envoy : system-node-critical
+#   - Cilium operator, CoreDNS, metrics-server : system-cluster-critical
+#   - Longhorn : longhorn-critical (cree par le chart)
+#
+# Les valeurs restent sous longhorn-critical (1e9) et sous les classes
+# system-* (2e9) pour ne jamais preempter le datapath, le DNS ou le stockage.
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: platform-critical
+value: 900000000
+globalDefault: false
+preemptionPolicy: PreemptLowerPriority
+description: "ArgoCD, Traefik, cert-manager, CNPG et monitoring: composants de plateforme qui doivent survivre a la pression."
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: platform-apps
+value: 500000000
+globalDefault: false
+preemptionPolicy: PreemptLowerPriority
+description: "Applications applicatives (NetBox, Immich, Securo, Hermes, CrowdSec, Trivy)."
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: platform-media
+value: 100000000
+globalDefault: false
+preemptionPolicy: PreemptLowerPriority
+description: "Stack media bursty (Plex, qBittorrent, *arr)."
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: platform-batch
+value: 10000
+globalDefault: false
+preemptionPolicy: Never
+description: "Jobs batch et backups: ne doivent jamais preempter un workload interactif."

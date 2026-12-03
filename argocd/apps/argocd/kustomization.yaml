@@ -5,5 +5,7 @@ namespace: argocd
 
 resources:
   - limitrange.yaml
+  - priorityclasses.yaml
+  - pdb.yaml
   - ingressroute.yaml
   - networkpolicies.yaml
