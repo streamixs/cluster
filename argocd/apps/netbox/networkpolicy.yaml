@@ -26,6 +26,17 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
+    # Prometheus scrape le ServiceMonitor netbox sur /metrics (port http).
+    # Sans cette regle, la cible est bloquee et TargetDown reste en firing
+    # alors que NetBox repond normalement.
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: monitoring
+            app.kubernetes.io/name: prometheus
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
   egress:
     - toEndpoints:
         - matchLabels:
