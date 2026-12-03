@@ -61,6 +61,7 @@ particuliers sont dans `argocd/apps/argocd/limitrange.yaml`,
 |---|---|---|
 | Cilium agent | 250m / 256Mi | 1 CPU / 512Mi |
 | Cilium init containers | 10m / 32Mi | 200m / 128Mi |
+| Cilium install-cni-binaries | 100m / 16Mi | 1 CPU / 1Gi |
 | Cilium operator | 50m / 128Mi | 200m / 256Mi |
 | Cilium Envoy | 20m / 32Mi | 200m / 128Mi |
 | Hubble relay | 20m / 64Mi | 200m / 256Mi |
@@ -88,7 +89,7 @@ particuliers sont dans `argocd/apps/argocd/limitrange.yaml`,
 | Argo Rollouts | 10m / 32Mi | 100m / 128Mi |
 | etcd-snapshot cleanup | 10m / 32Mi | 100m / 128Mi |
 | etcd-snapshot talos-backup | 100m / 128Mi | 500m / 512Mi |
-| CrowdSec wait-for-db / wait-for-lapi | 10m / 16Mi - 1m / 10Mi | 100m / 64Mi - 100m / 50Mi |
+| CrowdSec wait-for-db / wait-for-lapi | 10m / 16Mi - 5m / 16Mi | 100m / 64Mi - 100m / 50Mi |
 | CrowdSec web UI bootstrap | 50m / 64Mi | 200m / 128Mi |
 | Jellyseerr fix-permissions | 10m / 16Mi | 50m / 64Mi |
 | Hermes | 250m / 1Gi | 2 CPU / 4Gi |

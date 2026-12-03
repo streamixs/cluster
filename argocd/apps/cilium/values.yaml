@@ -6,6 +6,18 @@ k8sServicePort: 7445
 ipam:
   mode: kubernetes
 
+# Le LimitRange de kube-system impose 5m/16Mi minimum. Le chart Cilium
+# demande 10Mi pour l'init container install-cni-binaries; on remonte la
+# request memoire a 16Mi pour ne pas bloquer le DaemonSet au prochain sync.
+cni:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 16Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
 # L'agent porte le datapath. Request mesuree au P95, limite large pour
 # absorber les rafales sans etrangler le noeud.
 resources:
