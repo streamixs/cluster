@@ -20,6 +20,13 @@ spec:
       initContainers:
         - name: fix-permissions
           image: busybox:1.38.0
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 50m
+              memory: 64Mi
           command: ['sh', '-c', 'chown -R 1000:1000 /app/config']
           volumeMounts:
             - name: config

@@ -6,6 +6,35 @@ k8sServicePort: 7445
 ipam:
   mode: kubernetes
 
+# L'agent porte le datapath. Request mesuree au P95, limite large pour
+# absorber les rafales sans etrangler le noeud.
+resources:
+  requests:
+    cpu: 250m
+    memory: 256Mi
+  limits:
+    cpu: "1"
+    memory: 512Mi
+
+# Init containers (config, sysctl, montage BPF, nettoyage). Ils ne tournent
+# qu'au demarrage: une limite basse evite de reserver inutilement.
+initResources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi
+
+operator:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
 securityContext:
   capabilities:
     ciliumAgent:
@@ -40,8 +69,31 @@ l2announcements:
 hubble:
   relay:
     enabled: true
+    resources:
+      requests:
+        cpu: 20m
+        memory: 64Mi
+      limits:
+        cpu: 200m
+        memory: 256Mi
   ui:
     enabled: true
+    backend:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          cpu: 100m
+          memory: 128Mi
+    frontend:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          cpu: 100m
+          memory: 128Mi
 
 ingressController:
   enabled: false
@@ -55,6 +107,13 @@ updateStrategy:
     maxUnavailable: 1
 
 envoy:
+  resources:
+    requests:
+      cpu: 20m
+      memory: 32Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
   # Meme raison pour le DaemonSet cilium-envoy, qui porte le proxy L7.
   updateStrategy:
     type: RollingUpdate

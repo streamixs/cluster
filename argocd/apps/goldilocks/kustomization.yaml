@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: goldilocks
 
 resources:
+  - ../../base/limitrange
   - namespace.yaml
   - ingressroute.yaml
 

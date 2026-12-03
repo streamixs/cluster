@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: crowdsec
 
 resources:
+  - ../../base/limitrange
   - namespace.yaml
   - postgres
   - policies
@@ -59,6 +60,13 @@ patches:
           spec:
             initContainers:
               - name: wait-for-lapi-and-register
+                resources:
+                  requests:
+                    cpu: 1m
+                    memory: 10Mi
+                  limits:
+                    cpu: 100m
+                    memory: 50Mi
                 command:
                   - sh
                   - -c
@@ -67,3 +75,25 @@ patches:
                     ln -s /staging/etc/crowdsec /etc/crowdsec &&
                     cscli lapi register --machine "$USERNAME" -u "$LAPI_URL" --token "$REGISTRATION_TOKEN" &&
                     cp /etc/crowdsec/local_api_credentials.yaml /tmp_config/local_api_credentials.yaml
+
+  # Le chart ne donne pas de ressources a l'init container qui attend la base.
+  - target:
+      kind: Deployment
+      name: crowdsec-lapi
+    patch: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: crowdsec-lapi
+      spec:
+        template:
+          spec:
+            initContainers:
+              - name: wait-for-db
+                resources:
+                  requests:
+                    cpu: 10m
+                    memory: 16Mi
+                  limits:
+                    cpu: 100m
+                    memory: 64Mi

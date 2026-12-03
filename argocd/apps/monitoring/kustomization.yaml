@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: monitoring
 
 resources:
+  - ../../base/limitrange
   - namespace.yaml
   - ../../base/monitoring
 

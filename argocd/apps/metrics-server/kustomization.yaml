@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: metrics-server
 
 resources:
+  - ../../base/limitrange
   - namespace.yaml
 
 helmCharts:

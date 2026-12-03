@@ -27,7 +27,9 @@ controller:
       cpu: 25m
       memory: 128Mi
     limits:
-      cpu: 100m
+      # 100m provoquait CPUThrottlingHigh sur les bursts de demarrage du
+      # controller (usage stable ~1m). 200m absorbe le pic sans throttler.
+      cpu: 200m
       memory: 256Mi
 
 dashboard:

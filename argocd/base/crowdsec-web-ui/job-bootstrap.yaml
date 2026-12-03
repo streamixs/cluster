@@ -26,6 +26,13 @@ spec:
         - name: bootstrap
           image: ghcr.io/theduffman85/crowdsec-web-ui:2026.12.1
           imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
           command:
             - node
             - /bootstrap/bootstrap.js

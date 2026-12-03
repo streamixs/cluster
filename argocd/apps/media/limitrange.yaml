@@ -1,0 +1,25 @@
+# Les workloads media sont bursty: un recheck qBittorrent ou un flux Plex
+# peut consommer plusieurs coeurs. Le defaut CPU est donc plus haut que le
+# LimitRange generique, sinon un pod redemarre sans limite CPU explicite
+# serait plafonne a 500m.
+#
+# Plex garde ses valeurs explicites (8 CPU / 8Gi): max doit les accepter.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: default-limits
+spec:
+  limits:
+    - type: Container
+      defaultRequest:
+        cpu: 20m
+        memory: 64Mi
+      default:
+        cpu: "2"
+        memory: 512Mi
+      min:
+        cpu: 5m
+        memory: 16Mi
+      max:
+        cpu: "8"
+        memory: 8Gi

@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: cnpg-system
 
 resources:
+  - ../../base/limitrange
   - namespace.yaml
 
 helmCharts:

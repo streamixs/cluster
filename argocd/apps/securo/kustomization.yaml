@@ -4,4 +4,5 @@ kind: Kustomization
 namespace: securo
 
 resources:
+  - ../../base/limitrange
   - ../../base/securo

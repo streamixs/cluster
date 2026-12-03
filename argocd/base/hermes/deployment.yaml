@@ -144,10 +144,11 @@ spec:
               cpu: "250m"
               memory: "1Gi"
             limits:
-              # Pas de limite CPU volontairement: la charge est en rafales
-              # (appel LLM, rendu Chromium) et un throttling ferait trainer
-              # les reponses Telegram sans rien proteger, le pod etant seul
-              # sur son namespace.
+              # Limite haute, pas un throttle: Hermes traite des rafales
+              # (appel LLM, rendu Chromium) et une limite trop basse ferait
+              # trainer les reponses Telegram. 2 CPU bornent le pod sans le
+              # brider sur un noeud a 4 coeurs.
+              cpu: "2"
               memory: "4Gi"
           securityContext:
             allowPrivilegeEscalation: false

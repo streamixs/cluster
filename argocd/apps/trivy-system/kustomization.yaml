@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: trivy-system
 
 resources:
+  - ../../base/limitrange
   - namespace.yaml
 
 helmCharts:
