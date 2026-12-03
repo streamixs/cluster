@@ -47,6 +47,7 @@ alertmanager:
       - alertmanager-telegram
     replicas: 1
     retention: 120h
+    priorityClassName: platform-critical
     storage:
       volumeClaimTemplate:
         spec:
@@ -146,6 +147,7 @@ prometheus:
     retentionSize: "45GB"
     scrapeInterval: 30s
     evaluationInterval: 30s
+    priorityClassName: platform-critical
     serviceMonitorSelectorNilUsesHelmValues: false
     podMonitorSelectorNilUsesHelmValues: false
     ruleSelectorNilUsesHelmValues: false
@@ -167,6 +169,7 @@ prometheus:
         memory: 4Gi
 
 prometheusOperator:
+  priorityClassName: platform-critical
   resources:
     requests:
       cpu: 25m
