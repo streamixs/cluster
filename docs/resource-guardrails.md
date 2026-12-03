@@ -80,6 +80,7 @@ particuliers sont dans `argocd/apps/argocd/limitrange.yaml`,
 | Immich valkey | 50m / 64Mi | 200m / 128Mi |
 | Securo redis | 50m / 64Mi | 200m / 128Mi |
 | Grafana sidecars | 10m / 64Mi | 50m / 128Mi |
+| Goldilocks controller | 25m / 128Mi | 200m / 256Mi |
 | kube-state-metrics | 20m / 64Mi | 100m / 128Mi |
 | node-exporter | 20m / 32Mi | 100m / 128Mi |
 | Prometheus/Alertmanager config-reloader | 10m / 32Mi | 100m / 128Mi |
