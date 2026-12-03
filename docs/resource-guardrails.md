@@ -45,10 +45,10 @@ particuliers sont dans `argocd/apps/argocd/limitrange.yaml`,
   consomme ~585Mi sans ressources dans son StatefulSet. Un plafond generique
   de 512Mi le ferait OOM au premier redemarrage; le plafond local est donc de
   2Gi, au-dessus des 1,5Gi des values Terraform.
-- **media** : qBittorrent et Plex sont bursty. Un recheck ou un flux Plex peut
-  utiliser plusieurs coeurs. Plex a maintenant `1 CPU / 1,5Gi` en request et
-  `8 CPU / 6Gi` en limite (GPU i915) ; qBittorrent et le seed ont
-  `250-300m / 1Gi` en request et `2 CPU / 6Gi` en limite.
+- **media** : qBittorrent et Plex sont bursty. Plex a maintenant
+  `500m / 1Gi` en request et `4 CPU / 2Gi` en limite (GPU i915, transcodage
+  materiel confirme) ; qBittorrent et le seed ont `250-300m / 1Gi` en request
+  et `2 CPU / 6Gi` en limite.
 - **longhorn-system** : `instance-manager` consomme environ 1,2Gi et peut
   monter pendant un rebuild de replica. Un defaut a 512Mi declencherait des
   OOM. La limite de 3Gi couvre le pic; les requetes restent basses pour ne pas
@@ -101,7 +101,7 @@ particuliers sont dans `argocd/apps/argocd/limitrange.yaml`,
 | CrowdSec web UI bootstrap | 50m / 64Mi | 200m / 128Mi |
 | Jellyseerr fix-permissions | 10m / 16Mi | 50m / 64Mi |
 | Hermes | 50m / 1,5Gi | 2 CPU / 2Gi |
-| Plex | 1 CPU / 1,5Gi | 8 CPU / 6Gi + i915 |
+| Plex | 500m / 1Gi | 4 CPU / 2Gi + i915 |
 | qBittorrent | 250m / 1Gi | 2 CPU / 6Gi |
 | qBittorrent-seed | 300m / 1Gi | 2 CPU / 6Gi |
 | Sonarr | 50m / 384Mi | 500m / 768Mi |
@@ -114,10 +114,8 @@ particuliers sont dans `argocd/apps/argocd/limitrange.yaml`,
 
 ## Cas particuliers
 
-- **Plex** : `1 CPU / 1,5Gi` en request, `8 CPU / 6Gi` en limite, GPU i915.
-  `HardwareAcceleration` n'est pas active dans `Preferences.xml` : la limite
-  de 8 CPU couvre le transcodage logiciel. Activer le transcodage materiel
-  dans Plex pour reduire la charge CPU.
+- **Plex** : `500m / 1Gi` en request, `4 CPU / 2Gi` en limite, GPU i915.
+  Le transcodage materiel est confirme dans Plex (H264 HW -> HEVC HW).
 - **qBittorrent et qBittorrent-seed** : `250-300m / 1Gi` en request,
   `2 CPU / 6Gi` en limite. Les rechecks restent possibles sans throttling.
 - **CoreDNS** : deployment gere par Talos, pas par ce depot. Le LimitRange de
