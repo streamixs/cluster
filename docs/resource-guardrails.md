@@ -46,10 +46,9 @@ particuliers sont dans `argocd/apps/argocd/limitrange.yaml`,
   de 512Mi le ferait OOM au premier redemarrage; le plafond local est donc de
   2Gi, au-dessus des 1,5Gi des values Terraform.
 - **media** : qBittorrent et Plex sont bursty. Un recheck ou un flux Plex peut
-  utiliser plusieurs coeurs; le defaut generique de 500m les briderait. Le
-  LimitRange fournit 2 CPU de limite aux pods qBittorrent qui n'ont pas encore
-  de limite CPU explicite. Plex garde ses 8 CPU / 8Gi et passe grace au `max`
-  de 8 CPU / 8Gi.
+  utiliser plusieurs coeurs. Plex a maintenant `1 CPU / 1,5Gi` en request et
+  `8 CPU / 6Gi` en limite (GPU i915) ; qBittorrent et le seed ont
+  `250-300m / 1Gi` en request et `2 CPU / 6Gi` en limite.
 - **longhorn-system** : `instance-manager` consomme environ 1,2Gi et peut
   monter pendant un rebuild de replica. Un defaut a 512Mi declencherait des
   OOM. La limite de 3Gi couvre le pic; les requetes restent basses pour ne pas
@@ -94,15 +93,25 @@ particuliers sont dans `argocd/apps/argocd/limitrange.yaml`,
 | CrowdSec web UI bootstrap | 50m / 64Mi | 200m / 128Mi |
 | Jellyseerr fix-permissions | 10m / 16Mi | 50m / 64Mi |
 | Hermes | 250m / 1Gi | 2 CPU / 4Gi |
+| Plex | 1 CPU / 1,5Gi | 8 CPU / 6Gi + i915 |
+| qBittorrent | 250m / 1Gi | 2 CPU / 6Gi |
+| qBittorrent-seed | 300m / 1Gi | 2 CPU / 6Gi |
+| Sonarr | 50m / 384Mi | 500m / 768Mi |
+| Radarr / Lidarr | 50m / 512Mi | 500m / 768Mi |
+| Prowlarr | 50m / 256Mi | 500m / 512Mi |
+| Jellyseerr / Mixarr | 50m / 384Mi | 500m / 768Mi |
+| Tautulli | 20m / 256Mi | 200m / 512Mi |
+| Autobrr | 20m / 128Mi | 200m / 256Mi |
+| Qui | 20m / 256Mi | 200m / 512Mi |
 
-## Cas non modifies en Phase 1
+## Cas particuliers
 
-- **Plex** : 500m / 1Gi en request, 8 CPU / 8Gi en limite, GPU i915. La Phase 2
-  verifiera le transcodage materiel et ajustera la request a 1 CPU / 1,5Gi.
-- **qBittorrent et qBittorrent-seed** : 100m / 256Mi en request, 4Gi de limite
-  memoire, pas de limite CPU dans le manifest. Le LimitRange media ajoute une
-  limite CPU de 2 au prochain redemarrage. La Phase 2 fixera explicitement
-  250-300m / 1Gi en request et 2 CPU / 6Gi en limite.
+- **Plex** : `1 CPU / 1,5Gi` en request, `8 CPU / 6Gi` en limite, GPU i915.
+  `HardwareAcceleration` n'est pas active dans `Preferences.xml` : la limite
+  de 8 CPU couvre le transcodage logiciel. Activer le transcodage materiel
+  dans Plex pour reduire la charge CPU.
+- **qBittorrent et qBittorrent-seed** : `250-300m / 1Gi` en request,
+  `2 CPU / 6Gi` en limite. Les rechecks restent possibles sans throttling.
 - **CoreDNS** : deployment gere par Talos, pas par ce depot. Le LimitRange de
   `kube-system` lui ajoutera une limite CPU de 500m au prochain redemarrage.
 - **ArgoCD** : l'installation est pilotee par Terraform
@@ -115,7 +124,8 @@ particuliers sont dans `argocd/apps/argocd/limitrange.yaml`,
 # LimitRanges presents
 kubectl --kubeconfig ~/.talos/kubeconfig-prod get limitrange -A
 
-# Conteneurs sans request ou sans limite (hors qBittorrent/Plex en Phase 1)
+# Conteneurs sans request ou sans limite (hors pods dynamiques qui prennent
+# le LimitRange a leur prochain demarrage)
 kubectl --kubeconfig ~/.talos/kubeconfig-prod get pods -A -o json \
   | jq -r '.items[] | .metadata.namespace as $ns | .metadata.name as $pod
       | .spec.containers[] | select((.resources.requests.cpu // "") == ""
@@ -141,7 +151,8 @@ kubectl --kubeconfig ~/.talos/kubeconfig-prod top pods -A
 4. Cilium, un noeud a la fois (`maxUnavailable: 1`).
 5. Longhorn (manager, driver, UI), puis surveiller les rebuilds.
 6. `terraform apply` pour ArgoCD.
-7. Phase 2 pour Plex, qBittorrent et le right-sizing des valeurs existantes.
+7. Phase 2 media : Plex, qBittorrent et *arr ; surveiller les rechecks
+   qBittorrent et les flux Plex apres le rollout.
 
 Les LimitRanges ne modifient pas les pods deja crees. Les pods dynamiques de
 Longhorn gardent leurs ressources actuelles jusqu'a leur prochain
