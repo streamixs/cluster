@@ -13,9 +13,14 @@ alertmanager:
       resolve_timeout: 5m
     route:
       receiver: telegram
-      # Watchdog reste route vers Telegram pour tester le bot.
+      # Watchdog fire en permanence: c'est un heartbeat, pas une panne.
+      # Il ne doit pas partir dans Telegram; un dead-man's-switch dedie
+      # pourra le consommer plus tard.
       # InfoInhibitor est un meta-alert : il ne doit jamais notifier.
       routes:
+        - matchers:
+            - alertname = "Watchdog"
+          receiver: "null"
         - matchers:
             - alertname = "InfoInhibitor"
           receiver: "null"
