@@ -59,16 +59,14 @@ spec:
             - name: ADVERTISE_IP
               value: "https://plex.streamixs.com:443"
           resources:
-            # HardwareAcceleration n'est pas active dans Preferences.xml:
-            # la limite 8 CPU couvre le transcodage logiciel. Activer le
-            # transcodage materiel dans Plex pour reduire la charge; la
-            # request reste a 1 CPU/1,5Gi pour 3-4 flux.
+            # Transcodage materiel confirme dans Plex (H264 HW -> HEVC HW).
+            # 4 CPU / 2Gi couvrent 3-4 flux; la request reste basse.
             requests:
-              cpu: "1000m"
-              memory: "1.5Gi"
+              cpu: "500m"
+              memory: "1Gi"
             limits:
-              cpu: "8000m"
-              memory: "6Gi"
+              cpu: "4000m"
+              memory: "2Gi"
               gpu.intel.com/i915: 1
           livenessProbe:
             httpGet:
