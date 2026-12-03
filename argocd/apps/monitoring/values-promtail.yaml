@@ -17,6 +17,8 @@ resources:
     cpu: 200m
     memory: 256Mi
 
+priorityClassName: platform-apps
+
 serviceMonitor:
   enabled: true
 

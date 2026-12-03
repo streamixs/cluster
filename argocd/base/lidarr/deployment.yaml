@@ -15,6 +15,7 @@ spec:
       labels:
         app: lidarr
     spec:
+      priorityClassName: platform-media
       securityContext:
         # Matche le groupe des dossiers de la NFS media (0:3002). Evite un
         # chgrp recursif sur les 9 Ti au demarrage; l'app tourne en 65534.

@@ -18,6 +18,7 @@ spec:
       labels:
         app: autobrr
     spec:
+      priorityClassName: platform-media
       securityContext:
         runAsNonRoot: true
         runAsUser: 65534

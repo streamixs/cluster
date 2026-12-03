@@ -14,6 +14,7 @@ spec:
       labels:
         app: jellyseerr
     spec:
+      priorityClassName: platform-media
       securityContext:
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch

@@ -18,3 +18,42 @@ helmCharts:
     version: 0.12.0
     valuesFile: values.yaml
     includeCRDs: false
+
+# Le chart n'expose pas priorityClassName: on l'ajoute sur les pods applicatifs.
+patches:
+  - target:
+      kind: Deployment
+      name: immich-server
+    patch: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: immich-server
+      spec:
+        template:
+          spec:
+            priorityClassName: platform-apps
+  - target:
+      kind: Deployment
+      name: immich-machine-learning
+    patch: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: immich-machine-learning
+      spec:
+        template:
+          spec:
+            priorityClassName: platform-apps
+  - target:
+      kind: Deployment
+      name: immich-valkey
+    patch: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: immich-valkey
+      spec:
+        template:
+          spec:
+            priorityClassName: platform-apps

@@ -52,6 +52,7 @@ cachingDatabase:
   existingSecretKey: password
 
 replicaCount: 1
+priorityClassName: platform-apps
 
 # Les PVC media/reports sont en RWO Longhorn et partages par le web et le
 # worker : les deux doivent tourner sur le meme noeud.
@@ -60,6 +61,7 @@ nodeSelector:
 
 worker:
   replicaCount: 1
+  priorityClassName: platform-apps
   nodeSelector:
     kubernetes.io/hostname: kube-worker-01
   waitForBackend:

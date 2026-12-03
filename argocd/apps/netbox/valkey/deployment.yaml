@@ -18,6 +18,7 @@ spec:
         app.kubernetes.io/name: netbox-valkey
         app.kubernetes.io/part-of: netbox
     spec:
+      priorityClassName: platform-apps
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true

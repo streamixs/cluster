@@ -20,6 +20,7 @@ spec:
       labels:
         app: hermes
     spec:
+      priorityClassName: platform-apps
       serviceAccountName: hermes
       securityContext:
         runAsNonRoot: true

@@ -14,6 +14,7 @@ spec:
       labels:
         app.kubernetes.io/name: crowdsec-web-ui-bootstrap
     spec:
+      priorityClassName: platform-batch
       restartPolicy: Never
       automountServiceAccountToken: false
       securityContext:

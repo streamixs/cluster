@@ -15,6 +15,7 @@ spec:
       labels:
         app: tautulli
     spec:
+      priorityClassName: platform-media
       securityContext:
         fsGroup: 1000
         fsGroupChangePolicy: "OnRootMismatch"

@@ -1,5 +1,8 @@
 deploymentMode: SingleBinary
 
+global:
+  priorityClassName: platform-apps
+
 loki:
   auth_enabled: false
   schemaConfig:
