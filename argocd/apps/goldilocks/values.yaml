@@ -27,9 +27,9 @@ controller:
       cpu: 25m
       memory: 128Mi
     limits:
-      # 100m provoquait CPUThrottlingHigh sur les bursts de demarrage du
-      # controller (usage stable ~1m). 200m absorbe le pic sans throttler.
-      cpu: 200m
+      # 200m encore trop bas: CPUThrottlingHigh restait en firing sur les
+      # bursts de demarrage. 500m garde le controller borne sans le brider.
+      cpu: 500m
       memory: 256Mi
 
 dashboard:

@@ -101,7 +101,7 @@ grafana:
         cpu: 10m
         memory: 64Mi
       limits:
-        cpu: 50m
+        cpu: 200m
         memory: 128Mi
     dashboards:
       enabled: true
@@ -172,7 +172,7 @@ prometheusOperator:
       cpu: 25m
       memory: 64Mi
     limits:
-      cpu: 200m
+      cpu: 500m
       memory: 256Mi
   # L'operateur injecte un config-reloader dans Prometheus et Alertmanager.
   # Ces ressources couvrent aussi l'init-config-reloader; sans elles, le
@@ -183,7 +183,7 @@ prometheusOperator:
         cpu: 10m
         memory: 32Mi
       limits:
-        cpu: 100m
+        cpu: 200m
         memory: 128Mi
   admissionWebhooks:
     patch:
@@ -220,7 +220,7 @@ prometheus-node-exporter:
       cpu: 20m
       memory: 32Mi
     limits:
-      cpu: 100m
+      cpu: 500m
       memory: 128Mi
 kube-state-metrics:
   enabled: true

@@ -80,11 +80,12 @@ particuliers sont dans `argocd/apps/argocd/limitrange.yaml`,
 | Immich machine-learning | 100m / 256Mi | 1 CPU / 512Mi |
 | Immich valkey | 50m / 64Mi | 200m / 128Mi |
 | Securo redis | 50m / 64Mi | 200m / 128Mi |
-| Grafana sidecars | 10m / 64Mi | 50m / 128Mi |
-| Goldilocks controller | 25m / 128Mi | 200m / 256Mi |
+| Grafana sidecars | 10m / 64Mi | 200m / 128Mi |
+| Goldilocks controller | 25m / 128Mi | 500m / 256Mi |
 | kube-state-metrics | 20m / 64Mi | 100m / 128Mi |
-| node-exporter | 20m / 32Mi | 100m / 128Mi |
-| Prometheus/Alertmanager config-reloader | 10m / 32Mi | 100m / 128Mi |
+| node-exporter | 20m / 32Mi | 500m / 128Mi |
+| Prometheus operator | 25m / 64Mi | 500m / 256Mi |
+| Prometheus/Alertmanager config-reloader | 10m / 32Mi | 200m / 128Mi |
 | Loki rules sidecar | 10m / 64Mi | 50m / 128Mi |
 | Argo Rollouts | 10m / 32Mi | 100m / 128Mi |
 | etcd-snapshot cleanup | 10m / 32Mi | 100m / 128Mi |
