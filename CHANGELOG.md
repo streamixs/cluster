@@ -1,5 +1,41 @@
 # Changelog
 
+## [0.11.0](https://github.com/streamixs/cluster/compare/v0.10.0...v0.11.0) (2026-12-03)
+
+
+### Features
+
+* **netbox:** activer OIDC Pocket-ID et l ingression ([#307](https://github.com/streamixs/cluster/issues/307)) ([da3bffc](https://github.com/streamixs/cluster/commit/da3bffc1b4e4fcad38f1541f6192d5e168cc499c))
+* **netbox:** ajouter le plugin netbox-kea-ng ([#316](https://github.com/streamixs/cluster/issues/316)) ([812b4e7](https://github.com/streamixs/cluster/commit/812b4e7c56ab9b36d9fbdd2211384810fd8460c9))
+* **netbox:** ajouter le socle IPAM/CMDB ([#302](https://github.com/streamixs/cluster/issues/302)) ([b919211](https://github.com/streamixs/cluster/commit/b919211e516b5f974b348e6bab101358eb228210))
+* **netbox:** ajouter le sync Proxmox/Kubernetes/TrueNAS ([#309](https://github.com/streamixs/cluster/issues/309)) ([162f5a0](https://github.com/streamixs/cluster/commit/162f5a0ff9134d1cb9e6bf8b52296ed8d1f216c5))
+* **platform:** affecter les classes apps, media et batch ([#333](https://github.com/streamixs/cluster/issues/333)) ([1c1d64d](https://github.com/streamixs/cluster/commit/1c1d64d6df120e81edb794cc54d2c096c45f1f4b))
+* **platform:** assigner platform-critical aux composants critiques ([#332](https://github.com/streamixs/cluster/issues/332)) ([8373b22](https://github.com/streamixs/cluster/commit/8373b226e7c28c0f2df31cb5b5d7d2f3c4d3c086))
+* **platform:** PriorityClass et PDB critiques ([#331](https://github.com/streamixs/cluster/issues/331)) ([923d121](https://github.com/streamixs/cluster/commit/923d12165dc79d06bcab5fc8072280332993c3df))
+* **resources:** garde-fous de ressources Phase 1 ([#322](https://github.com/streamixs/cluster/issues/322)) ([a091094](https://github.com/streamixs/cluster/commit/a0910946ca5d19a477c3f2429978c6efc516eac3))
+* **resources:** right-sizing de la stack media ([#328](https://github.com/streamixs/cluster/issues/328)) ([858d71a](https://github.com/streamixs/cluster/commit/858d71a020c53e1fd5e5a68fb02a481d48a6ec6a))
+* **resources:** right-sizing NetBox, monitoring et Hermes ([#329](https://github.com/streamixs/cluster/issues/329)) ([f44db4c](https://github.com/streamixs/cluster/commit/f44db4c9c1df5c454a1c7c36b945b0543b57de90))
+
+
+### Bug Fixes
+
+* **monitoring:** arrêter les notifications Watchdog dans Telegram ([#324](https://github.com/streamixs/cluster/issues/324)) ([47758de](https://github.com/streamixs/cluster/commit/47758de2db8ed4d7a9a8b8500f27aabfe493f8d0))
+* **netbox:** autoriser le host du sync ([#310](https://github.com/streamixs/cluster/issues/310)) ([3903727](https://github.com/streamixs/cluster/commit/390372777b9a5d6a5761a30250358c1fa8bb3a97))
+* **netbox:** autoriser le worker a joindre l API Kubernetes ([#304](https://github.com/streamixs/cluster/issues/304)) ([d1aefef](https://github.com/streamixs/cluster/commit/d1aefef0c74310b5f2a214a91ebea47881502050))
+* **netbox:** autoriser Prometheus à scraper les métriques ([#323](https://github.com/streamixs/cluster/issues/323)) ([5b0aa4d](https://github.com/streamixs/cluster/commit/5b0aa4d4d5fe1984b5ff99aeb7ed6cb50b707251))
+* **netbox:** colocaliser web et worker sur les PVC RWO ([#317](https://github.com/streamixs/cluster/issues/317)) ([4b999b9](https://github.com/streamixs/cluster/commit/4b999b9fdb2c87cb26984c27b302a8df224eeedd))
+* **netbox:** importer TrueNAS via JSON-RPC en lecture seule ([#315](https://github.com/streamixs/cluster/issues/315)) ([63350e3](https://github.com/streamixs/cluster/commit/63350e3f96f22ba73814f1c3f0159f68eb5fd829))
+* **netbox:** ne pas ecraser le DNS de la VIP Traefik ([#313](https://github.com/streamixs/cluster/issues/313)) ([e4585a5](https://github.com/streamixs/cluster/commit/e4585a5614e02531e3f1cf4c9af9d2268685b9a3))
+* **netbox:** ne pas reecrire la description de la VIP ([#314](https://github.com/streamixs/cluster/issues/314)) ([fee1c34](https://github.com/streamixs/cluster/commit/fee1c34cb52d57124366f297d1c188092c602aa8))
+* **netbox:** supporter les longues migrations initiales ([#305](https://github.com/streamixs/cluster/issues/305)) ([b259a79](https://github.com/streamixs/cluster/commit/b259a79826a634a2d800cc6bcbb28d6e665ac63c))
+* **netbox:** utiliser les IDs de tags dans le sync ([#311](https://github.com/streamixs/cluster/issues/311)) ([bfacf25](https://github.com/streamixs/cluster/commit/bfacf25b8877fb12e88404bc8ecf938326c091e0))
+* **netbox:** utiliser parent_object_type pour les services ([#312](https://github.com/streamixs/cluster/issues/312)) ([2cc23ec](https://github.com/streamixs/cluster/commit/2cc23ecfbaaf5c004148d62d9d3600ec25c64a93))
+* **plex:** baisser les limites après confirmation du transcodage matériel ([#330](https://github.com/streamixs/cluster/issues/330)) ([0494d13](https://github.com/streamixs/cluster/commit/0494d13634f625a0d0b55617a2fce4f69d619b04))
+* **resources:** relever les limites CPU des contrôleurs ([#326](https://github.com/streamixs/cluster/issues/326)) ([e0d9366](https://github.com/streamixs/cluster/commit/e0d93660fa8f505c847a5b12f4f2b7c3bc374ef0))
+* **resources:** respecter le minimum du LimitRange ([#325](https://github.com/streamixs/cluster/issues/325)) ([2e492e0](https://github.com/streamixs/cluster/commit/2e492e00fba469501e337f963603e681c589d8a5))
+* **securo:** démarrer Redis sans le RDB incompatible ([#327](https://github.com/streamixs/cluster/issues/327)) ([e83a256](https://github.com/streamixs/cluster/commit/e83a256631302a84984514df02ece0849120eaf9))
+* **traefik:** preserver l IP cliente avec externalTrafficPolicy Local ([#306](https://github.com/streamixs/cluster/issues/306)) ([f91334f](https://github.com/streamixs/cluster/commit/f91334f264d1b3c2eed909f2986d4b4e8f5db9dd))
+
 ## [0.10.0](https://github.com/streamixs/cluster/compare/v0.9.0...v0.10.0) (2026-12-02)
 
 
