@@ -66,6 +66,7 @@ alertmanager:
 
 grafana:
   enabled: true
+  priorityClassName: platform-apps
   # PVC RWO Longhorn : un RollingUpdate reste bloque (Multi-Attach) car
   # l'ancien pod garde le volume tant que le nouveau n'est pas ready.
   # rollingUpdate: null est requis pour retirer le champ default cote API.
@@ -218,6 +219,7 @@ nodeExporter:
   enabled: true
   # Sous-chart prometheus-node-exporter: 1-13m / 11-21Mi observes.
 prometheus-node-exporter:
+  priorityClassName: platform-apps
   resources:
     requests:
       cpu: 20m
@@ -227,6 +229,7 @@ prometheus-node-exporter:
       memory: 128Mi
 kube-state-metrics:
   enabled: true
+  priorityClassName: platform-apps
   resources:
     requests:
       cpu: 20m

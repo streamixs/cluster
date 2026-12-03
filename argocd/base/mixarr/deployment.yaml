@@ -15,6 +15,7 @@ spec:
       labels:
         app: mixarr
     spec:
+      priorityClassName: platform-media
       securityContext:
         fsGroup: 1000
         fsGroupChangePolicy: "OnRootMismatch"

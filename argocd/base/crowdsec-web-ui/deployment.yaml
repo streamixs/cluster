@@ -18,6 +18,7 @@ spec:
         app.kubernetes.io/name: crowdsec-web-ui
         app.kubernetes.io/part-of: crowdsec
     spec:
+      priorityClassName: platform-apps
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true

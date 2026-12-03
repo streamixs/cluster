@@ -15,3 +15,30 @@ helmCharts:
     version: 0.38.1
     valuesFile: values.yaml
     includeCRDs: true
+
+# Le chart n'expose pas priorityClassName pour l'operator et le serveur.
+patches:
+  - target:
+      kind: Deployment
+      name: trivy-operator
+    patch: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: trivy-operator
+      spec:
+        template:
+          spec:
+            priorityClassName: platform-apps
+  - target:
+      kind: StatefulSet
+      name: trivy-server
+    patch: |
+      apiVersion: apps/v1
+      kind: StatefulSet
+      metadata:
+        name: trivy-server
+      spec:
+        template:
+          spec:
+            priorityClassName: platform-apps

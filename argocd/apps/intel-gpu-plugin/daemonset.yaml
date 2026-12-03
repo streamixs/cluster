@@ -37,6 +37,7 @@ spec:
       labels:
         app: intel-gpu-plugin
     spec:
+      priorityClassName: platform-critical
       automountServiceAccountToken: false
       containers:
         - name: intel-gpu-plugin

@@ -58,6 +58,7 @@ patches:
       spec:
         template:
           spec:
+            priorityClassName: platform-apps
             initContainers:
               - name: wait-for-lapi-and-register
                 resources:
@@ -88,6 +89,7 @@ patches:
       spec:
         template:
           spec:
+            priorityClassName: platform-apps
             initContainers:
               - name: wait-for-db
                 resources:

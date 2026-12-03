@@ -23,6 +23,42 @@ helmCharts:
 # ordinaires par ArgoCD. Ils n'ont pas de sens en GitOps.
 patches:
   - target:
+      kind: Deployment
+      name: goldilocks-controller
+    patch: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: goldilocks-controller
+      spec:
+        template:
+          spec:
+            priorityClassName: platform-apps
+  - target:
+      kind: Deployment
+      name: goldilocks-dashboard
+    patch: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: goldilocks-dashboard
+      spec:
+        template:
+          spec:
+            priorityClassName: platform-apps
+  - target:
+      kind: Deployment
+      name: goldilocks-vpa-recommender
+    patch: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: goldilocks-vpa-recommender
+      spec:
+        template:
+          spec:
+            priorityClassName: platform-apps
+  - target:
       kind: Pod
       name: goldilocks-vpa-test-crds-available
     patch: |

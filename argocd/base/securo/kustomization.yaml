@@ -83,6 +83,7 @@ patches:
       spec:
         template:
           spec:
+            priorityClassName: platform-apps
             securityContext:
               fsGroup: 1000
             containers:
@@ -93,3 +94,60 @@ patches:
                   - >-
                     mkdir -p /data/redis &&
                     exec redis-server --dir /data/redis --save '' --appendonly no
+
+  # Le chart n'expose pas priorityClassName: on classe les composants applicatifs.
+  - target:
+      kind: Deployment
+      name: securo-backend
+    patch: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: securo-backend
+      spec:
+        template:
+          spec:
+            priorityClassName: platform-apps
+  - target:
+      kind: Deployment
+      name: securo-worker
+    patch: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: securo-worker
+      spec:
+        template:
+          spec:
+            priorityClassName: platform-apps
+  - target:
+      kind: Deployment
+      name: securo-beat
+    patch: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: securo-beat
+      spec:
+        template:
+          spec:
+            priorityClassName: platform-apps
+  - target:
+      kind: Deployment
+      name: securo-frontend
+    patch: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: securo-frontend
+      spec:
+        template:
+          spec:
+            priorityClassName: platform-apps
+  - target:
+      kind: Job
+      name: securo-migration-.*
+    patch: |
+      - op: add
+        path: /spec/template/spec/priorityClassName
+        value: platform-apps

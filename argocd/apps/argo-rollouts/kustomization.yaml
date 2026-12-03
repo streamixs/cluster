@@ -21,6 +21,7 @@ patches:
       spec:
         template:
           spec:
+            priorityClassName: platform-apps
             containers:
               - name: argo-rollouts
                 resources:

@@ -16,6 +16,7 @@ spec:
         app: qbittorrent
         media.streamixs.com/anti-affinity: core
     spec:
+      priorityClassName: platform-media
       # Plex, qBittorrent et qBittorrent-seed se repoussent : chacun doit avoir
       # son propre worker. Avec 3 workers, un noeud perdu laisse un pod Pending
       # jusqu'au retour du noeud : c'est assume pour eviter la contention.
