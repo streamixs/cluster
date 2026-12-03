@@ -75,10 +75,11 @@ spec:
               value: "Europe/Paris"
           resources:
             requests:
-              cpu: "100m"
-              memory: "256Mi"
+              cpu: "300m"
+              memory: "1Gi"
             limits:
-              memory: "4Gi"
+              cpu: "2"
+              memory: "6Gi"
           volumeMounts:
             - name: config
               mountPath: /config

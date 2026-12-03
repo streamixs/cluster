@@ -47,11 +47,11 @@ spec:
                   key: MYSQL_ROOT_PASSWORD
           resources:
             requests:
-              cpu: "200m"
-              memory: "512Mi"
+              cpu: "50m"
+              memory: "384Mi"
             limits:
-              cpu: "1000m"
-              memory: "1Gi"
+              cpu: "500m"
+              memory: "768Mi"
           startupProbe:
             httpGet:
               path: /
