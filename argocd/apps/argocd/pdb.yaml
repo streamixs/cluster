@@ -1,0 +1,14 @@
+# Deux replicas de repo-server : on garde au moins un pod disponible
+# pendant un drain. Les autres composants ArgoCD sont a un replica et un
+# PDB minAvailable=1 bloquerait les drains; ils ne sont pas couverts.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: argocd-repo-server
+  namespace: argocd
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: argocd-repo-server
+      app.kubernetes.io/instance: argocd
