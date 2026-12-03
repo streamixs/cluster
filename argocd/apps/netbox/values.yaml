@@ -74,11 +74,11 @@ worker:
   resourcesPreset: none
   resources:
     requests:
-      cpu: 100m
-      memory: 256Mi
+      cpu: 50m
+      memory: 384Mi
     limits:
       cpu: 500m
-      memory: 512Mi
+      memory: 768Mi
 
 housekeeping:
   nodeSelector:
@@ -87,11 +87,11 @@ housekeeping:
 resourcesPreset: none
 resources:
   requests:
-    cpu: 200m
+    cpu: 50m
     memory: 512Mi
   limits:
-    cpu: "1"
-    memory: 1Gi
+    cpu: 500m
+    memory: 2Gi
 
 persistence:
   enabled: true
