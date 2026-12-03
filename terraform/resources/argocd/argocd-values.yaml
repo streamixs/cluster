@@ -1,3 +1,6 @@
+global:
+  priorityClassName: platform-critical
+
 crds:
   install: true
 

@@ -48,6 +48,7 @@ spec:
   storage:
     size: 10Gi
     storageClass: longhorn
+  priorityClassName: platform-critical
   resources:
     requests:
       cpu: 100m

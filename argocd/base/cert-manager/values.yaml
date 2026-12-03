@@ -1,5 +1,7 @@
 installCRDs: true
 replicaCount: 3
+global:
+  priorityClassName: platform-critical
 prometheus:
   # Permet a kube-prometheus-stack de scraper cert-manager.
   servicemonitor:

@@ -12,6 +12,8 @@ service:
 deployment:
   replicas: 3
 
+priorityClassName: platform-critical
+
 # Traefik est sur le chemin critique de tous les ingress. Request minimale
 # (3 replicas), limite large pour absorber les pics de connexions.
 resources:
