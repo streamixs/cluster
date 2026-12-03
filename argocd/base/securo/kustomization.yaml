@@ -70,6 +70,10 @@ patches:
           recurring-job.longhorn.io/source: "enabled"
           recurring-job.longhorn.io/critical-daily: "enabled"
 
+  # Redis ne persiste pas: l'image redis:8-alpine flottante a produit un
+  # dump.rdb version 17 illisible apres un changement de digest entre noeuds.
+  # Le cache/broker Celery est reconstructible; on demarre dans /data/redis
+  # vide, sans RDB ni AOF.
   - target: {kind: StatefulSet, name: securo-redis-master}
     patch: |
       apiVersion: apps/v1
@@ -81,3 +85,11 @@ patches:
           spec:
             securityContext:
               fsGroup: 1000
+            containers:
+              - name: redis
+                command:
+                  - sh
+                  - -c
+                  - >-
+                    mkdir -p /data/redis &&
+                    exec redis-server --dir /data/redis --save '' --appendonly no
