@@ -4,6 +4,7 @@ TF_DIR := terraform
 TALOS_VERSION ?= v1.12.12
 TALOSCTL ?= talosctl
 TALOS_TIMEOUT ?= 20m
+TALOS_DRAIN ?= false
 TALOS_UPGRADE_ARGS ?=
 K8S_VERSION   ?= v1.35.3
 RENOVATE_VERSION ?= 45.4.0
@@ -232,13 +233,14 @@ talos-upgrade-check: ## Preflight upgrade Talos (images Factory + version + plan
 			echo "      docker absent: verifier l'image manuellement"; \
 		fi; \
 	done
-	@echo "==> Preflight OK. talosctl 1.12: drain manuel; 1.13+: drain auto des workers."
+	@echo "==> Preflight OK. Drain: TALOS_DRAIN=$(TALOS_DRAIN) (false=manuel, auto=workers 1.13+)."
 
 talos-upgrade: ## Upgrade Talos node par node (faire talos-upgrade-check avant)
 	@echo "==> Upgrade Talos vers $(TALOS_VERSION) sur : $(ALL_NODES)"
 	@echo "    Images Factory par noeud; extensions preservees."
 	@echo "    Prerequis: snapshot etcd, snapshot VM master, noeud draine,"
 	@echo "    primaires CNPG deplaces, Longhorn sain."
+	@echo "    Drain: TALOS_DRAIN=$(TALOS_DRAIN) (false = manuel, auto = workers 1.13+)."
 	@cfg=$$(yq -r '.talosVersion' $(TALCONFIG)); \
 		[ "$$cfg" = "$(TALOS_VERSION)" ] || { \
 			echo "ERREUR: $(TALCONFIG) declare $$cfg, pas $(TALOS_VERSION)."; \
@@ -253,8 +255,14 @@ talos-upgrade: ## Upgrade Talos node par node (faire talos-upgrade-check avant)
 		echo "==> Upgrade $$node avec $$image"; \
 		drain=""; \
 		if $(TALOSCTL) upgrade --help 2>&1 | grep -q -- '--drain'; then \
-			is_cp=$$(ip="$$node" yq -r '.nodes[] | select(.ipAddress == strenv(ip)) | .controlPlane' $(TALCONFIG)); \
-			if [ "$$is_cp" = "true" ]; then drain="--drain=false"; else drain="--drain=true"; fi; \
+			case "$(TALOS_DRAIN)" in \
+				false) drain="--drain=false" ;; \
+				true) drain="--drain=true" ;; \
+				auto) \
+					is_cp=$$(ip="$$node" yq -r '.nodes[] | select(.ipAddress == strenv(ip)) | .controlPlane' $(TALCONFIG)); \
+					if [ "$$is_cp" = "true" ]; then drain="--drain=false"; else drain="--drain=true"; fi ;; \
+				*) echo "ERREUR: TALOS_DRAIN doit etre true, false ou auto"; exit 1 ;; \
+			esac; \
 		fi; \
 		$(TALOSCTL) upgrade --nodes "$$node" --image "$$image" $$drain \
 			--wait --timeout $(TALOS_TIMEOUT) $(TALOS_UPGRADE_ARGS) || exit 1; \

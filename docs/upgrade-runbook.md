@@ -117,8 +117,13 @@ make talos-upgrade-check TALOSCTL=/tmp/talosctl-v1.13.13 TALOS_VERSION=v1.13.13
 make talos-upgrade TALOSCTL=/tmp/talosctl-v1.13.13 TALOS_VERSION=v1.13.13
 ```
 
-Avec `talosctl` 1.12, il n'y a pas de `--drain` : drainer manuellement chaque
-worker avant l'upgrade.
+Le Makefile utilise `TALOS_DRAIN=false` par défaut : le drain reste manuel,
+quel que soit le client. C'est le mode recommandé ici : les PDB CNPG et
+Longhorn instance-manager peuvent refuser les évictions, et le drain
+client-side de `talosctl` 1.13+ échoue alors après 5 minutes en laissant le
+nœud cordonné avec la nouvelle image déjà installée.
+
+Drainer manuellement chaque worker avant l'upgrade :
 
 ```bash
 kubectl --kubeconfig ~/.talos/kubeconfig-prod cordon kube-worker-0X
@@ -127,9 +132,16 @@ kubectl --kubeconfig ~/.talos/kubeconfig-prod drain kube-worker-0X \
   --pod-selector='longhorn.io/component!=instance-manager'
 ```
 
-Avec `talosctl` 1.13+, le Makefile draine les workers (`--drain=true`) et
-laisse le control plane non drainé (`--drain=false`). Il demande confirmation
-puis met en pause entre chaque nœud.
+Pour laisser `talosctl` 1.13+ drainer les workers automatiquement :
+
+```bash
+make talos-upgrade ... TALOS_DRAIN=auto
+```
+
+`auto` draine les workers et laisse le control plane non drainé. Vérifier
+auparavant que les PDB CNPG/Longhorn autorisent les évictions.
+
+Le Makefile demande confirmation puis met en pause entre chaque nœud.
 
 Avant de drainer un nœud qui héberge un primaire CNPG (`immich-db`,
 `securo-db`, `netbox-db`, `crowdsec-db`), déplacer le primaire (switchover ou
