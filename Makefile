@@ -1,7 +1,10 @@
 ENV ?= prod
 TALOS_DIR := talos/$(ENV)
 TF_DIR := terraform
-TALOS_VERSION ?= v1.12.6
+TALOS_VERSION ?= v1.12.12
+TALOSCTL ?= talosctl
+TALOS_TIMEOUT ?= 20m
+TALOS_UPGRADE_ARGS ?=
 K8S_VERSION   ?= v1.35.3
 RENOVATE_VERSION ?= 45.4.0
 
@@ -208,21 +211,58 @@ k8s-upgrade: ## Upgrade Kubernetes (faire k8s-upgrade-check avant)
 	@read -p "As-tu lance 'make k8s-upgrade-check' avant ? Continuer ? [y/N] " ok && [ "$$ok" = "y" ] || exit 1
 	talosctl upgrade-k8s --nodes $(FIRST_CP) --to $(subst v,,$(K8S_VERSION))
 
-talos-upgrade-check: ## Dry-run upgrade Talos sur le premier CP (TALOS_VERSION=v1.x.x)
-	@echo "==> Dry-run upgrade Talos vers $(TALOS_VERSION) sur $(FIRST_CP)..."
-	talosctl upgrade --nodes $(FIRST_CP) \
-		--image ghcr.io/siderolabs/installer:$(TALOS_VERSION) \
-		--preserve=true --dry-run
+talos-upgrade-check: ## Preflight upgrade Talos (images Factory + version + plan)
+	@echo "==> Preflight upgrade Talos vers $(TALOS_VERSION)"
+	@cfg=$$(yq -r '.talosVersion' $(TALCONFIG)); \
+		[ "$$cfg" = "$(TALOS_VERSION)" ] || { \
+			echo "ERREUR: $(TALCONFIG) declare $$cfg, pas $(TALOS_VERSION)."; \
+			echo "        Mettre a jour talosVersion puis lancer make talos-gen."; \
+			exit 1; \
+		}
+	@echo "    Client: $$($(TALOSCTL) version --client 2>/dev/null | awk '/Tag:/{print $$2; exit}')"
+	@for node in $$(echo $(ALL_NODES) | tr ',' ' '); do \
+		image=$$(ip="$$node" yq -r '.nodes[] | select(.ipAddress == strenv(ip)) | .talosImageURL' $(TALCONFIG)):$(TALOS_VERSION); \
+		echo "    $$node"; \
+		echo "      $$image"; \
+		if command -v docker >/dev/null 2>&1; then \
+			docker manifest inspect "$$image" >/dev/null 2>&1 \
+				&& echo "      image OK" \
+				|| { echo "      ERREUR: image introuvable ou registry inaccessible"; exit 1; }; \
+		else \
+			echo "      docker absent: verifier l'image manuellement"; \
+		fi; \
+	done
+	@echo "==> Preflight OK. talosctl 1.12: drain manuel; 1.13+: drain auto des workers."
 
 talos-upgrade: ## Upgrade Talos node par node (faire talos-upgrade-check avant)
 	@echo "==> Upgrade Talos vers $(TALOS_VERSION) sur : $(ALL_NODES)"
-	@echo "    N'oublie pas: talosVersion a $(TALOS_VERSION) dans $(TALCONFIG) + make talos-gen"
-	@read -p "Continuer ? [y/N] " ok && [ "$$ok" = "y" ] || exit 1
-	@for node in $$(echo $(ALL_NODES) | tr ',' ' '); do \
-		echo "==> Upgrade $$node..."; \
-		talosctl upgrade --nodes $$node \
-			--image ghcr.io/siderolabs/installer:$(TALOS_VERSION) \
-			--preserve=true --wait || exit 1; \
+	@echo "    Images Factory par noeud; extensions preservees."
+	@echo "    Prerequis: snapshot etcd, snapshot VM master, noeud draine,"
+	@echo "    primaires CNPG deplaces, Longhorn sain."
+	@cfg=$$(yq -r '.talosVersion' $(TALCONFIG)); \
+		[ "$$cfg" = "$(TALOS_VERSION)" ] || { \
+			echo "ERREUR: $(TALCONFIG) declare $$cfg, pas $(TALOS_VERSION)."; \
+			echo "        Mettre a jour talosVersion puis lancer make talos-gen."; \
+			exit 1; \
+		}
+	@printf "Continuer ? [y/N] "; read ok && [ "$$ok" = "y" ] || exit 1
+	@nodes="$$(echo $(ALL_NODES) | tr ',' ' ')"; \
+	last=$$(echo "$$nodes" | awk '{print $$NF}'); \
+	for node in $$nodes; do \
+		image=$$(ip="$$node" yq -r '.nodes[] | select(.ipAddress == strenv(ip)) | .talosImageURL' $(TALCONFIG)):$(TALOS_VERSION); \
+		echo "==> Upgrade $$node avec $$image"; \
+		drain=""; \
+		if $(TALOSCTL) upgrade --help 2>&1 | grep -q -- '--drain'; then \
+			is_cp=$$(ip="$$node" yq -r '.nodes[] | select(.ipAddress == strenv(ip)) | .controlPlane' $(TALCONFIG)); \
+			if [ "$$is_cp" = "true" ]; then drain="--drain=false"; else drain="--drain=true"; fi; \
+		fi; \
+		$(TALOSCTL) upgrade --nodes "$$node" --image "$$image" $$drain \
+			--wait --timeout $(TALOS_TIMEOUT) $(TALOS_UPGRADE_ARGS) || exit 1; \
+		if [ "$$node" != "$$last" ]; then \
+			echo "==> Verifier le cluster avant de continuer (nodes, ArgoCD, CNPG, Longhorn)."; \
+			printf "Appuyer sur Entree pour le noeud suivant... "; \
+			read _ || exit 1; \
+		fi; \
 	done
 	@echo "==> Upgrade Talos termine."
 
