@@ -2,7 +2,7 @@
 clusterName: streamixs
 # Talos 1.12/1.13: factory.talos.dev/installer/<schematic>
 # Talos 1.14+: remplacer par factory.talos.dev/metal-installer/<schematic>
-talosVersion: v1.12.12
+talosVersion: v1.13.13
 kubernetesVersion: v1.35.3
 
 endpoint: https://192.168.1.30:6443
