@@ -12,7 +12,7 @@
 | Worker | `kube-worker-02` | `192.168.1.41` | `/dev/nvme0n1` |
 | Worker | `kube-worker-03` | `192.168.1.42` | `/dev/nvme0n1` |
 
-- Talos : `v1.12.6`
+- Talos : `v1.12.12`
 - Kubernetes : `v1.35.3`
 - Traefik : chart `42.4.3`, image `v3.7.20`
 - ArgoCD : chart `9.7.1`, image `v3.4.4`

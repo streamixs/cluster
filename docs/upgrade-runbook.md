@@ -51,27 +51,112 @@ kubectl --kubeconfig ~/.talos/kubeconfig-prod get pods -A
 
 ## Talos
 
-1. Mettre à jour `talosVersion` dans `talos/prod/talconfig.yaml`.
-2. Régénérer les configs :
+### Chemin d'upgrade
+
+Talos ne teste les migrations de configuration qu'entre minors adjacents.
+Depuis `v1.12.6`, le chemin est :
+
+- `v1.12.6` → `v1.12.12`
+- `v1.12.12` → `v1.13.13`
+- `v1.13.13` → `v1.14.7`
+
+Ne jamais sauter une minor. Kubernetes reste en `v1.35.3` : Talos 1.13/1.14
+supportent Kubernetes 1.35, aucun upgrade Kubernetes n'est nécessaire.
+
+### Images Factory
+
+Les nœuds utilisent des extensions (`qemu-guest-agent`, `i915`,
+`iscsi-tools`, `intel-ucode`, `util-linux-tools`). Ne jamais utiliser
+`ghcr.io/siderolabs/installer` : l'upgrade perdrait les extensions.
+
+`talconfig.yaml` définit `talosImageURL` par nœud ; talhelper et le Makefile
+ajoutent `:<version>`. Le chemin dépend de la version :
+
+- Talos 1.12/1.13 : `factory.talos.dev/installer/<schematic>:<version>`
+- Talos 1.14+ : `factory.talos.dev/metal-installer/<schematic>:<version>`
+
+Pour 1.14, mettre à jour les `talosImageURL` dans `talconfig.yaml` avant
+`make talos-gen`.
+
+### Préflight
+
+1. Snapshot etcd :
+
+```bash
+make etcd-backup
+```
+
+2. Snapshot de la VM master sur Proxmox (VM 109) :
+
+```bash
+ssh root@192.168.1.11 'qm snapshot 109 pre-talos-<version> --vmstate 0'
+```
+
+3. Vérifier les nœuds, les apps, Longhorn, CNPG et les certificats (section
+   Préflight ci-dessus).
+
+4. Mettre à jour `talosVersion` dans `talconfig.yaml`, régénérer, puis lancer
+   le préflight :
 
 ```bash
 make talos-gen
+make talos-upgrade-check TALOS_VERSION=v1.13.13
 ```
 
-3. Dry-run sur le premier CP :
+`talosctl upgrade` n'a pas de dry-run : `talos-upgrade-check` vérifie que
+`talconfig.yaml` est aligné et que les images Factory existent dans le
+registry.
+
+### Drain et ordre
+
+Un nœud à la fois, master d'abord (VM), puis les workers. Utiliser un client
+`talosctl` de la même minor que la version cible :
 
 ```bash
-make talos-upgrade-check TALOS_VERSION=v1.12.x
+make talos-upgrade-check TALOSCTL=/tmp/talosctl-v1.13.13 TALOS_VERSION=v1.13.13
+make talos-upgrade TALOSCTL=/tmp/talosctl-v1.13.13 TALOS_VERSION=v1.13.13
 ```
 
-4. Upgrade node par node :
+Avec `talosctl` 1.12, il n'y a pas de `--drain` : drainer manuellement chaque
+worker avant l'upgrade.
 
 ```bash
-make talos-upgrade TALOS_VERSION=v1.12.x
+kubectl --kubeconfig ~/.talos/kubeconfig-prod cordon kube-worker-0X
+kubectl --kubeconfig ~/.talos/kubeconfig-prod drain kube-worker-0X \
+  --ignore-daemonsets --delete-emptydir-data --force \
+  --pod-selector='longhorn.io/component!=instance-manager'
 ```
 
-Le Makefile boucle sur les nœuds de `talconfig.yaml`. Vérifier après chaque
-nœud que le cluster reste sain.
+Avec `talosctl` 1.13+, le Makefile draine les workers (`--drain=true`) et
+laisse le control plane non drainé (`--drain=false`). Il demande confirmation
+puis met en pause entre chaque nœud.
+
+Avant de drainer un nœud qui héberge un primaire CNPG (`immich-db`,
+`securo-db`, `netbox-db`, `crowdsec-db`), déplacer le primaire (switchover ou
+suppression du pod après cordon). Vérifier `kubectl get cluster -A` après
+chaque opération.
+
+Après chaque nœud, vérifier :
+
+- le nœud est `Ready` et la version Talos attendue ;
+- les applications ArgoCD sont `Synced/Healthy` ;
+- les clusters CNPG sont `Cluster in healthy state` ;
+- Longhorn n'a aucun volume `degraded` avant de passer au suivant (attendre la
+  reconstruction des réplicas) ;
+- les extensions sont toujours présentes :
+  `talosctl -n <IP> get extensions`.
+
+### Rollback
+
+Talos conserve l'image précédente (schéma A/B) : un échec de boot déclenche un
+rollback automatique. Rollback manuel :
+
+```bash
+talosctl -n <IP> rollback
+```
+
+Si le cluster est perdu, restaurer etcd depuis le snapshot et/ou la VM master
+depuis Proxmox. Voir `docs/backup-restore.md`.
 
 ## Cilium
 
