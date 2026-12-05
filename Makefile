@@ -1,7 +1,7 @@
 ENV ?= prod
 TALOS_DIR := talos/$(ENV)
 TF_DIR := terraform
-TALOS_VERSION ?= v1.12.12
+TALOS_VERSION ?= v1.13.13
 TALOSCTL ?= talosctl
 TALOS_TIMEOUT ?= 20m
 TALOS_DRAIN ?= false
@@ -205,12 +205,12 @@ help: ## Afficher cette aide
 
 k8s-upgrade-check: ## Dry-run upgrade Kubernetes (K8S_VERSION=v1.x.x)
 	@echo "==> Dry-run upgrade Kubernetes vers $(K8S_VERSION)..."
-	talosctl upgrade-k8s --nodes $(FIRST_CP) --to $(subst v,,$(K8S_VERSION)) --dry-run
+	$(TALOSCTL) upgrade-k8s --nodes $(FIRST_CP) --to $(subst v,,$(K8S_VERSION)) --dry-run
 
 k8s-upgrade: ## Upgrade Kubernetes (faire k8s-upgrade-check avant)
 	@echo "==> Upgrade Kubernetes vers $(K8S_VERSION) (CP: $(FIRST_CP))..."
 	@read -p "As-tu lance 'make k8s-upgrade-check' avant ? Continuer ? [y/N] " ok && [ "$$ok" = "y" ] || exit 1
-	talosctl upgrade-k8s --nodes $(FIRST_CP) --to $(subst v,,$(K8S_VERSION))
+	$(TALOSCTL) upgrade-k8s --nodes $(FIRST_CP) --to $(subst v,,$(K8S_VERSION))
 
 talos-upgrade-check: ## Preflight upgrade Talos (images Factory + version + plan)
 	@echo "==> Preflight upgrade Talos vers $(TALOS_VERSION)"
@@ -277,7 +277,7 @@ talos-upgrade: ## Upgrade Talos node par node (faire talos-upgrade-check avant)
 etcd-backup: ## Snapshot etcd (a faire avant tout upgrade)
 	@mkdir -p backups
 	@SNAP=backups/etcd-$(ENV)-$$(date +%Y%m%d-%H%M%S).snapshot && \
-		talosctl etcd snapshot $$SNAP --nodes $(FIRST_CP) && \
+		$(TALOSCTL) etcd snapshot $$SNAP --nodes $(FIRST_CP) && \
 		echo "==> Snapshot: $$SNAP"
 
 

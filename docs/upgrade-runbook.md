@@ -60,6 +60,9 @@ Depuis `v1.12.6`, le chemin est :
 - `v1.12.12` → `v1.13.13`
 - `v1.13.13` → `v1.14.7`
 
+État actuel : `v1.13.13`. Prochain palier : `v1.14.7` (images
+`metal-installer`).
+
 Ne jamais sauter une minor. Kubernetes reste en `v1.35.3` : Talos 1.13/1.14
 supportent Kubernetes 1.35, aucun upgrade Kubernetes n'est nécessaire.
 
@@ -100,7 +103,7 @@ ssh root@192.168.1.11 'qm snapshot 109 pre-talos-<version> --vmstate 0'
 
 ```bash
 make talos-gen
-make talos-upgrade-check TALOS_VERSION=v1.13.13
+make talos-upgrade-check TALOS_VERSION=v1.14.7
 ```
 
 `talosctl upgrade` n'a pas de dry-run : `talos-upgrade-check` vérifie que
@@ -113,8 +116,8 @@ Un nœud à la fois, master d'abord (VM), puis les workers. Utiliser un client
 `talosctl` de la même minor que la version cible :
 
 ```bash
-make talos-upgrade-check TALOSCTL=/tmp/talosctl-v1.13.13 TALOS_VERSION=v1.13.13
-make talos-upgrade TALOSCTL=/tmp/talosctl-v1.13.13 TALOS_VERSION=v1.13.13
+make talos-upgrade-check TALOSCTL=/tmp/talosctl-v1.14.7 TALOS_VERSION=v1.14.7
+make talos-upgrade TALOSCTL=/tmp/talosctl-v1.14.7 TALOS_VERSION=v1.14.7
 ```
 
 Le Makefile utilise `TALOS_DRAIN=false` par défaut : le drain reste manuel,

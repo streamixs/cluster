@@ -32,8 +32,8 @@ make status
 # Upgrades (dry-run first)
 make k8s-upgrade-check K8S_VERSION=v1.35.3
 make k8s-upgrade K8S_VERSION=v1.35.3
-make talos-upgrade-check TALOS_VERSION=v1.12.12
-make talos-upgrade TALOS_VERSION=v1.12.12
+make talos-upgrade-check TALOS_VERSION=v1.13.13
+make talos-upgrade TALOS_VERSION=v1.13.13
 make etcd-backup            # snapshot avant tout upgrade
 
 # YAML linting
@@ -145,7 +145,7 @@ Exceptions assumées :
 - Kubeconfig prod : `~/.talos/kubeconfig-prod`
 - State Terraform local pour l'instant : voir `terraform/STATE.md`
 - Tous les ingresses utilisent le wildcard `*.streamixs.com` (cert-manager + Cloudflare DNS01)
-- Talos : `v1.12.12`, Kubernetes : `v1.35.3`
+- Talos : `v1.13.13`, Kubernetes : `v1.35.3`
 - ArgoCD : chart `9.7.1`, image `v3.4.4`
 - YAML style : 2-space indent, max 140 char lines, no document-start markers
 - Documentation : `docs/`, en français
