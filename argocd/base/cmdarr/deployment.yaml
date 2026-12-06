@@ -54,8 +54,8 @@ spec:
               cpu: "50m"
               memory: "256Mi"
             limits:
-              cpu: "1"
-              memory: "1Gi"
+              cpu: "2"
+              memory: "2Gi"
           startupProbe:
             httpGet:
               path: /health
@@ -86,7 +86,15 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /app/data
+            # Bibliotheque musique pour Library Audit (lecture seule).
+            - name: media
+              mountPath: /data
+              readOnly: true
       volumes:
         - name: data
           persistentVolumeClaim:
             claimName: cmdarr-pvc
+        - name: media
+          persistentVolumeClaim:
+            claimName: media-pvc
+            readOnly: true
