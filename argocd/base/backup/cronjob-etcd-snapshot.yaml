@@ -27,7 +27,7 @@ spec:
             # Retention cote objet : talos-backup ne supprime pas les anciens
             # snapshots, on garde 14 jours via rclone.
             - name: cleanup
-              image: rclone/rclone:1.71.2
+              image: rclone/rclone:1.76.0
               imagePullPolicy: IfNotPresent
               workingDir: /tmp
               resources:
