@@ -96,6 +96,7 @@ ArgoCD uses an **ApplicationSet** (`argocd/bootstrap/app-of-apps.yaml`) that aut
 - **plex** — serveur media (gere aussi la musique)
 - **jellyseerr** — interface de requetes
 - **mixarr** — playlist generator (avec MariaDB bundled)
+- **cmdarr** — découverte Last.fm → Lidarr, commandes planifiées et playlists
 - **tautulli** — analytics Plex
 - **qui** — UI de gestion qBittorrent
 - **autobrr** — automation de releases
