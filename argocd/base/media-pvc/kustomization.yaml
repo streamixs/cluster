@@ -13,6 +13,7 @@ resources:
   - qbittorrent-seed-pvc.yaml
   - lidarr-pvc.yaml
   - mixarr-pvc.yaml
+  - cmdarr-pvc.yaml
   - tautulli-pvc.yaml
   - qui-pvc.yaml
   - autobrr-pvc.yaml
