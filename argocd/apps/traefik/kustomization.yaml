@@ -16,7 +16,7 @@ helmCharts:
     releaseName: traefik
     repo: https://traefik.github.io/charts
     valuesFile: values.yaml
-    version: 42.4.3
+    version: 43.1.0
     includeCRDs: true
     apiVersions:
       - monitoring.coreos.com/v1
