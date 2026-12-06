@@ -20,7 +20,7 @@ helmCharts:
     namespace: netbox
     releaseName: netbox
     repo: https://charts.netbox.oss.netboxlabs.com/
-    version: 8.4.3
+    version: 8.4.4
     valuesFile: values.yaml
     includeCRDs: false
 
