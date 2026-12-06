@@ -81,7 +81,7 @@ lapi:
       storageClassName: longhorn
   extraInitContainers:
     - name: wait-for-db
-      image: postgres:17-alpine
+      image: postgres:19-alpine
       command: ["/bin/sh", "-c"]
       args:
         - >-
