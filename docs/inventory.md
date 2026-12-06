@@ -77,6 +77,7 @@
 | `qui.streamixs.com` | Qui | forward-auth |
 | `tautulli.streamixs.com` | Tautulli | forward-auth |
 | `mixarr.streamixs.com` | Mixarr | forward-auth |
+| `cmdarr.streamixs.com` | Cmdarr | forward-auth |
 
 ## Ports notables
 
