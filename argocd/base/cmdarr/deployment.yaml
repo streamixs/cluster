@@ -1,0 +1,92 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cmdarr
+  namespace: media
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: cmdarr
+  template:
+    metadata:
+      labels:
+        app: cmdarr
+    spec:
+      priorityClassName: platform-media
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: "OnRootMismatch"
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: cmdarr
+          image: ghcr.io/devianteng/cmdarr:v0.4.3
+          imagePullPolicy: IfNotPresent
+          # L'entrypoint amont attend LIDARR_API_KEY et LASTFM_API_KEY avant de
+          # lancer l'UI. On demarre directement l'application pour pouvoir
+          # configurer Last.fm depuis l'interface, sans stocker sa cle dans Git.
+          command: ["python"]
+          args: ["run_fastapi.py"]
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: TZ
+              value: "Europe/Paris"
+            - name: PUID
+              value: "1000"
+            - name: PGID
+              value: "1000"
+            - name: LIDARR_URL
+              value: "http://lidarr:8686"
+            - name: LIDARR_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: cmdarr-secret
+                  key: LIDARR_API_KEY
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "256Mi"
+            limits:
+              cpu: "1"
+              memory: "1Gi"
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: cmdarr-pvc

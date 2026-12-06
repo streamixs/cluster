@@ -15,6 +15,7 @@ resources:
   - ../../base/jellyseerr
   - ../../base/lidarr
   - ../../base/mixarr
+  - ../../base/cmdarr
   - ../../base/tautulli
   - ../../base/qui
   - ../../base/qbittorrent-seed
