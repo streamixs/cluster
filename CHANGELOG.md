@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.12.0](https://github.com/streamixs/cluster/compare/v0.11.0...v0.12.0) (2026-12-06)
+
+
+### Features
+
+* **media:** deployer Cmdarr pour la decouverte Last.fm ([#341](https://github.com/streamixs/cluster/issues/341)) ([03caeac](https://github.com/streamixs/cluster/commit/03caeac3cb5ecdcee1df153cb2ca7c20fa09571d))
+
+
+### Bug Fixes
+
+* **media:** monter la bibliotheque musique dans Cmdarr ([#344](https://github.com/streamixs/cluster/issues/344)) ([0e88c21](https://github.com/streamixs/cluster/commit/0e88c211cfc6dbc25bd143ebd6eb110e34f79b89))
+
 ## [0.11.0](https://github.com/streamixs/cluster/compare/v0.10.0...v0.11.0) (2026-12-05)
 
 
