@@ -29,6 +29,12 @@ alertmanager:
         - matchers:
             - severity = "info"
           receiver: "null"
+        # Meta-alert de performance Prometheus : un miss transitoire de rule
+        # group ne doit pas notifier Telegram. Il reste visible dans
+        # Alertmanager/Grafana pour investigation.
+        - matchers:
+            - alertname = "PrometheusMissingRuleEvaluations"
+          receiver: "null"
       group_by:
         - alertname
         - namespace
