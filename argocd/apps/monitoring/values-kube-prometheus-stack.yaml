@@ -24,6 +24,11 @@ alertmanager:
         - matchers:
             - alertname = "InfoInhibitor"
           receiver: "null"
+        # Les alertes info (CPU throttling, etc.) sont visibles dans Grafana
+        # mais ne doivent jamais partir dans Telegram.
+        - matchers:
+            - severity = "info"
+          receiver: "null"
       group_by:
         - alertname
         - namespace

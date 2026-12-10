@@ -49,13 +49,16 @@ spec:
                 secretKeyRef:
                   name: cmdarr-secret
                   key: LIDARR_API_KEY
+          # Library Audit (flac_detective) peut charger un FLAC 24 bit/96 kHz
+          # en memoire. 2Gi provoquait des OOMKilled en boucle; 4Gi laisse
+          # passer l'analyse sans redemarrage.
           resources:
             requests:
               cpu: "50m"
-              memory: "256Mi"
+              memory: "512Mi"
             limits:
               cpu: "2"
-              memory: "2Gi"
+              memory: "4Gi"
           startupProbe:
             httpGet:
               path: /health
@@ -64,19 +67,21 @@ spec:
             periodSeconds: 10
             timeoutSeconds: 5
             failureThreshold: 60
+          # L'analyse de bibliotheque peut bloquer brievement l'event loop:
+          # on tolere 3 minutes avant de considerer le pod mort.
           livenessProbe:
             httpGet:
               path: /health
               port: 8080
             periodSeconds: 30
-            timeoutSeconds: 10
-            failureThreshold: 3
+            timeoutSeconds: 30
+            failureThreshold: 6
           readinessProbe:
             httpGet:
               path: /health
               port: 8080
             periodSeconds: 15
-            timeoutSeconds: 5
+            timeoutSeconds: 10
             failureThreshold: 3
           securityContext:
             allowPrivilegeEscalation: false
