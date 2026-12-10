@@ -23,7 +23,7 @@ spec:
         fsGroupChangePolicy: "OnRootMismatch"
       containers:
         - name: radarr
-          image: lscr.io/linuxserver/radarr:7.0.3.10918-ls329
+          image: lscr.io/linuxserver/radarr:7.0.3.10918-ls330
           imagePullPolicy: IfNotPresent
           # Un seul montage /data, puis les chemins attendus par Radarr en
           # symlinks. Le link() download -> library reste ainsi dans le meme

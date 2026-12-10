@@ -21,7 +21,7 @@ spec:
         fsGroupChangePolicy: "OnRootMismatch"
       containers:
         - name: tautulli
-          image: lscr.io/linuxserver/tautulli:v2.19.1-ls253
+          image: lscr.io/linuxserver/tautulli:v2.19.2-ls255
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8181
