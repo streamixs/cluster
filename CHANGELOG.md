@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.12.0](https://github.com/streamixs/cluster/compare/v0.11.0...v0.12.0) (2026-12-10)
+
+
+### Features
+
+* **media:** deployer Cmdarr pour la decouverte Last.fm ([#341](https://github.com/streamixs/cluster/issues/341)) ([03caeac](https://github.com/streamixs/cluster/commit/03caeac3cb5ecdcee1df153cb2ca7c20fa09571d))
+
+
+### Bug Fixes
+
+* **media:** monter la bibliotheque musique dans Cmdarr ([#344](https://github.com/streamixs/cluster/issues/344)) ([0e88c21](https://github.com/streamixs/cluster/commit/0e88c211cfc6dbc25bd143ebd6eb110e34f79b89))
+* **monitoring:** corriger l'OOM de Cmdarr et filtrer les alertes info ([#348](https://github.com/streamixs/cluster/issues/348)) ([c088407](https://github.com/streamixs/cluster/commit/c088407fa96cd9dfc9ca397c9558163e0501b361))
+* **monitoring:** ne plus notifier PrometheusMissingRuleEvaluations ([#349](https://github.com/streamixs/cluster/issues/349)) ([fc73cb3](https://github.com/streamixs/cluster/commit/fc73cb34d63d44ca57056f75a6372afdc2611964))
+
 ## [0.11.0](https://github.com/streamixs/cluster/compare/v0.10.0...v0.11.0) (2026-12-05)
 
 
