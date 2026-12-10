@@ -4,6 +4,10 @@
 > Kubernetes v1.35.3, 21 Applications ArgoCD).
 > Un seul environnement permanent : `prod`. Le lab de test est jetable
 > (`kind`/`k3d`) et n'est jamais synchronisé avec la prod.
+> Complété le même jour par une revue statique du dépôt (cluster injoignable
+> pendant la revue) : préservation des ressources ArgoCD, tags flottants,
+> fail-closed CrowdSec, NetworkPolicy Longhorn, timeouts Traefik, restore
+> Hermes, Renovate.
 
 ## P0 — Données et reprise
 
@@ -24,9 +28,33 @@
       le RTO/RPO et le drill associé.
 - [ ] **Backup NetBox** : le backup quotidien existe (02:45, 14 j), mais le
       restore n'est pas testé. Faire un restore dans un namespace scratch.
+- [ ] **Restore Hermes (`scripts/hermes-backup.sh`, pas encore commité)** :
+      la procédure extrait `state.db` sans supprimer `state.db-wal` et
+      `state.db-shm` restés sur le volume. SQLite rejouerait alors un WAL
+      périmé sur la base restaurée. Ajouter un `rm -f` de ces deux fichiers
+      avant l'extraction, et chiffrer l'archive avec age (elle contient
+      `auth.json` en clair).
 
 ## P0/P1 — Change control et upgrades
 
+- [ ] **`preserveResourcesOnDeletion: true`** sur l'ApplicationSet
+      (`argocd/bootstrap/app-of-apps.yaml`). Sans ce réglage, supprimer ou
+      renommer un dossier `argocd/apps/<app>` supprime en cascade tout ce
+      qu'il a déployé : le CNI pour `cilium`, les PVC pour les apps avec
+      données. Prérequis au renommage `traefik-forward-auth` (P3).
+- [ ] **Tags d'image flottants** : `redis:8-alpine` (Securo) a déjà causé un
+      incident (dump RDB illisible d'un nœud à l'autre), contourné en coupant
+      la persistance au lieu d'épingler l'image. Même risque sur
+      `tensorchord/cloudnative-vectorchord:17` (Postgres Immich et Securo :
+      l'extension peut changer de version à un simple redémarrage),
+      `valkey/valkey:8-alpine` et `python:3.13-alpine` (NetBox),
+      `postgres:17-alpine` (init CrowdSec). Épingler tag complet + digest
+      (`images:` kustomize pour le Redis du chart Securo), et étendre le
+      manager Renovate `kubernetes` à `argocd/apps/**` et au champ
+      `imageName` des clusters CNPG (aujourd'hui `argocd/base/**` seulement).
+- [ ] **`make argocd`** : `terraform apply -auto-approve` sur la prod, donc
+      un bump du chart ArgoCD passe sans relecture. Passer à
+      `terraform plan -out` puis `apply` du plan relu.
 - [ ] **Aligner l'auto-sync** : 18 applications sur 21 sont en
       `prune + selfHeal`. Seules `cilium`, `securo` et `traefik` sont en
       manuel. `longhorn`, `cloudnative-pg`, `cert-manager`, `immich` et
@@ -51,9 +79,25 @@
 - [ ] **PSS** : namespaces applicatifs encore sans `enforce` : `securo`,
       `traefik`, `cnpg-system`, `argo-rollouts`. `kube-system` est géré par
       Talos et reste hors périmètre.
-- [ ] **NetworkPolicies** : couvrir `media`, `immich`, `monitoring`,
-      `goldilocks`, `trivy-system`, `argo-rollouts`. Aujourd'hui couverts :
-      `argocd`, `auth`, `backup`, `crowdsec`, `hermes`, `netbox`, `securo`.
+- [ ] **NetworkPolicies** : en priorité `longhorn-system` (API Longhorn
+      `:9500` et UI sans authentification, joignables depuis n'importe quel
+      pod : un pod compromis peut supprimer volumes et backups), puis `media`
+      (qBittorrent exposé au réseau BitTorrent, conteneurs root). Ensuite
+      `immich`, `monitoring`, `goldilocks`, `trivy-system`, `argo-rollouts`.
+      Aujourd'hui couverts : `argocd`, `auth`, `backup`, `crowdsec`,
+      `hermes`, `netbox`, `securo`.
+- [ ] **CrowdSec fail-closed** : `updateMaxFailure` n'est pas défini sur le
+      bouncer (défaut 0). LAPI injoignable = 403 sur toutes les routes
+      publiques, ArgoCD compris. Décider explicitement : tolérance (ex. 5),
+      `-1` (jamais bloquer), ou garder le blocage avec un accès break-glass
+      ArgoCD hors bouncer.
+- [ ] **Traefik `readTimeout: "0s"`** sur `websecure` : aucune limite de
+      lecture sur l'entrée publique (connexions lentes type slowloris).
+      Mettre une valeur finie, dimensionnée pour les gros uploads Immich.
+- [ ] **Hermes `pods/log` cluster-wide** : avec l'egress Internet et l'accès
+      Gmail, la lecture des logs de tous les namespaces (qui peuvent contenir
+      des secrets) ouvre une voie d'exfiltration. Restreindre à des `Role`
+      sur quelques namespaces.
 - [ ] **Supply chain** : images par digest, signature cosign, vérification à
       l'admission, Trivy bloquant (aujourd'hui rapport seul).
 - [ ] **Policy-as-code en CI** : PSS, probes, resources, NetworkPolicy,
@@ -81,8 +125,13 @@
 - [ ] **Promtail → Grafana Alloy** : Promtail 3.5.1 est encore déployé.
 - [ ] **ExternalDNS + Cloudflare** et **Gatus/blackbox** pour surveiller les
       URLs publiques.
-- [ ] **Renovate** : `minimumReleaseAge`, managers `imageName` et
-      `intel-gpu-plugin`, politique `fix(deps)` vs `chore(deps)`.
+- [ ] **Renovate** : `minimumReleaseAge`. La règle `fix(deps)` ne s'applique
+      jamais : son filtre `matchDepTypes: ["dependencies"]` ne correspond ni
+      aux images Docker ni aux charts Helm (8 `chore(deps)`, 0 `fix(deps)`
+      sur les 40 derniers commits de `main`), donc release-please ne bumpe
+      rien sur les upgrades. Retirer le filtre, ou acter `chore(deps)` et
+      supprimer la règle. Couverture `imageName` / `argocd/apps/**` : voir
+      « Tags d'image flottants » (P0/P1).
 - [ ] **CI** : actions GitHub épinglées par SHA, validation Talos, test
       d'admission kind/k3d.
 - [ ] **NetBox** : finaliser les phases d'intégration (import Proxmox/TrueNAS,
@@ -96,7 +145,15 @@
 ## P3 — Dette et conformité
 
 - [ ] Renommer l'Application `traefik-forward-auth` en `oauth2-proxy`
-      (cutover séparé du renommage).
+      (cutover séparé du renommage), seulement après
+      `preserveResourcesOnDeletion` (P0/P1).
+- [ ] Retirer de l'ApplicationSet les `syncOptions` sans effet
+      `--enable-helm` et `--load-restrictor=LoadRestrictionsNone` : le vrai
+      réglage est `kustomize.buildOptions`, posé par Terraform.
+- [ ] Commentaires périmés : bouncer « attaché à aucune route »
+      (`argocd/apps/traefik/values.yaml`), forward-auth devant Hermes
+      (`argocd/base/hermes/deployment.yaml`), auto-merge patch
+      (`.github/renovate.json5`).
 - [ ] Supprimer la branche `develop` sur le remote (trunk-based, plus utilisée).
 - [ ] Supprimer `scripts/hermes-migrate-pod.yaml` (migration terminée).
 - [ ] Talos : retirer `vm.nr_hugepages: 1024` si inutile, ajouter les limites
