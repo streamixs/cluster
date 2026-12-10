@@ -8,7 +8,9 @@ changement réel.
 - Pas de pré-prod permanent : le test se fait par lecture des release notes,
   backup, fenêtre de maintenance et rollback Git.
 - Pour un changement d'infrastructure (Talos, Cilium, Longhorn, CNPG,
-  cert-manager, Traefik), sync manuelle ou sync window.
+  cert-manager, Traefik), sync manuelle ou sync window. État réel et écarts
+  dans `docs/change-control.md` : seules `cilium`, `securo` et `traefik` sont
+  en manuel aujourd'hui.
 - Un upgrade se fait **un nœud à la fois**.
 - Ne jamais lancer un upgrade sans snapshot etcd récent.
 
@@ -28,7 +30,7 @@ Vérifier :
 - tous les nœuds `Ready`,
 - aucun volume Longhorn `degraded`,
 - aucun certificat expiré/proche expiration,
-- backups CNPG/Longhorn récents (quand ils existeront),
+- backups CNPG NetBox/Securo/Immich et Longhorn récents,
 - espace disque suffisant,
 - release notes lues, breaking changes identifiés.
 
@@ -186,6 +188,9 @@ minor.
 
 ## Longhorn
 
+Version actuelle : chart `1.7.2`. Plusieurs mineures de retard ; prévoir un
+chemin d'upgrade progressif (1.8 → 1.9 → …), pas un saut direct.
+
 1. Vérifier `preUpgradeChecker` (actuellement désactivé).
 2. Vérifier les volumes `healthy` et les réplicas.
 3. Lire les release notes Longhorn.
@@ -194,7 +199,8 @@ minor.
 
 ## CNPG
 
-1. Backup des clusters (`immich-db`, `securo-db`).
+1. Backup des clusters (`immich-db`, `securo-db`, `netbox-db`). CrowdSec n'a
+   pas de backup : ses données sont reconstructibles.
 2. Lire les release notes de l'opérateur.
 3. Mettre à jour `argocd/apps/cloudnative-pg/kustomization.yaml`.
 4. Sync manuelle de l'opérateur.

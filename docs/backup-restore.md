@@ -3,16 +3,22 @@
 ## État actuel
 
 Depuis le 2026-11-29, les données critiques sont sauvegardées vers un MinIO
-externe au cluster (silo Proxmox) :
+externe au cluster (silo Proxmox). NetBox a été ajouté au périmètre en
+décembre 2026.
 
 | Donnée | Mécanisme | Fréquence | Rétention | État |
 |---|---|---|---|---|
 | DB Immich | CNPG `barmanObjectStore` | quotidien 02:30 + WAL continu | 14 j | automatisé, testé |
 | DB Securo | CNPG `barmanObjectStore` | quotidien 03:00 + WAL continu | 14 j | automatisé, testé |
+| DB NetBox | CNPG `barmanObjectStore` | quotidien 02:45 + WAL continu | 14 j | automatisé, restore non testé |
+| DB CrowdSec | aucun `ScheduledBackup` | — | — | non couvert, données reconstructibles |
 | `hermes-data` | Longhorn `RecurringJob` | quotidien 03:00 | 7 backups | automatisé, testé |
-| `securo-attachments` | Longhorn `RecurringJob` | quotidien 03:00 | 7 backups | automatisé, testé |
+| `securo-attachments` | Longhorn `RecurringJob` | quotidien 03:00 | 7 backups | automatisé, testé (volume vide) |
 | `crowdsec-web-ui-data` | Longhorn `RecurringJob` | quotidien 03:00 | 7 backups | automatisé |
-| etcd | `talos-backup` CronJob | quotidien 03:30 | 14 j | automatisé, testé |
+| etcd | `talos-backup` CronJob | quotidien 03:30 | 14 j | automatisé, snapshot testé |
+| Photos / médias NFS | snapshots TrueNAS | à définir | à définir | **non couvert** |
+| Configs Plex / *arr | non sauvegardées | — | — | reconstruisibles |
+| Prometheus / Loki | non sauvegardés | — | — | métriques/logs |
 
 ### Tests effectués (2026-11-30)
 
@@ -20,18 +26,16 @@ externe au cluster (silo Proxmox) :
   (8 185 995 octets), déchiffrement et `zstd -t` OK.
 - **CNPG** : backups `immich-db` et `securo-db` complétés ; restore Immich dans
   un namespace scratch : 86 tables, 37 441 assets, 2 users, 4 albums et
-  2 961 persons.
+  2 961 persons. Le backup NetBox est vérifié par son état `completed`, pas
+  encore par un restore.
 - **Longhorn** : backup + restore de `hermes-data` : 17 263 fichiers,
   `.env` et `.hermes` présents. `securo-attachments` est vide (seulement
   `lost+found`), le restore est donc trivial.
-- **Securo** : la CiliumNetworkPolicy `securo-db` autorise désormais
+- **Securo** : la CiliumNetworkPolicy `securo-db` autorise
   `192.168.1.7:9000` ; le WAL archiving est repassé au vert et le backup a
   terminé en 21 s.
-- **Reste à faire** : restore etcd sur un cluster jetable, copie offsite,
-  snapshots TrueNAS, clé age offline.
-| Photos / médias NFS | snapshots TrueNAS | à définir | à définir | **non couvert** |
-| Configs Plex / *arr | non sauvegardées | — | — | reconstruisibles |
-| Prometheus / Loki | non sauvegardés | — | — | métriques/logs |
+- **Reste à faire** : restore etcd sur un cluster jetable, restore NetBox,
+  copie offsite, snapshots TrueNAS, clé age offline.
 
 Le bucket MinIO est `streamixs-backups` sur `192.168.1.7:9000`
 (console `http://192.168.1.7:9001`). Le disque fait 48 Go et peut être
@@ -47,7 +51,7 @@ agrandi. Préfixes utilisés :
 
 > Le silo est sur le **même hôte Proxmox** que TrueNAS. Il protège contre une
 > erreur humaine, une corruption ou une panne du cluster, mais pas contre la
-> perte de l’hôte Proxmox. Une copie hors Proxmox reste nécessaire (phase 2).
+> perte de l’hôte Proxmox. Une copie hors Proxmox reste nécessaire (TODO P0).
 
 ## Ce qui n’est pas encore couvert
 
@@ -59,14 +63,19 @@ agrandi. Préfixes utilisés :
 - **Clé age offline** : la clé privée doit être copiée dans un gestionnaire de
   mots de passe ou sur un support hors ligne. Elle ne doit **jamais** être
   stockée sur le silo.
+- **NetBox** : le backup CNPG existe mais le restore n'a pas été testé.
+- **CrowdSec** : la base CNPG n'a pas de `ScheduledBackup`. Les décisions et
+  alertes sont reconstructibles ; acter explicitement ce choix ou ajouter un
+  backup.
 
 ## RPO / RTO
 
 | Donnée | RPO cible | RTO cible |
 |---|---|---|
-| DB Immich / Securo | ~0 (WAL archivé) | 15–30 min |
+| DB Immich / Securo / NetBox | ~0 (WAL archivé) | 15–30 min |
 | Hermes / attachments Securo | 24 h | 10–30 min |
 | etcd | 24 h | 30–60 min |
+| CrowdSec | non couvert | reconstruction |
 | Photos / médias | 24 h (à mettre en place) | selon volume |
 
 Ces valeurs sont des cibles ; les RTO réels seront mesurés lors des tests de
@@ -78,14 +87,15 @@ restore.
 Cluster Kubernetes                     Silo Proxmox 192.168.1.7
 ┌──────────────────────────┐           ┌──────────────────────────┐
 │ CNPG immich-db/securo-db │──S3──────▶│ MinIO :9000              │
-│ Longhorn critical PVCs   │──S3──────▶│ bucket streamixs-backups │
-│ CronJob talos-backup     │──S3──────▶│ 48 Go, extensible        │
+│ CNPG netbox-db           │──S3──────▶│ bucket streamixs-backups │
+│ Longhorn critical PVCs   │──S3──────▶│ 48 Go, extensible        │
+│ CronJob talos-backup     │──S3──────▶│                          │
 └──────────────────────────┘           └──────────────────────────┘
 ```
 
 ### CNPG
 
-Chaque cluster (`immich-db`, `securo-db`) a :
+Chaque cluster sauvegardé (`immich-db`, `securo-db`, `netbox-db`) a :
 
 - `spec.backup.barmanObjectStore` vers `s3://streamixs-backups/cnpg` ;
 - `retentionPolicy: "14d"` ;
@@ -107,7 +117,8 @@ précis dans la fenêtre de rétention.
 - PVC rattachés via les labels :
   - `recurring-job.longhorn.io/source: enabled`
   - `recurring-job.longhorn.io/critical-daily: enabled`
-- PVC concernés : `hermes/hermes-data`, `securo/securo-attachments`.
+- PVC concernés : `hermes/hermes-data`, `securo/securo-attachments`,
+  `crowdsec/crowdsec-web-ui-data`.
 
 ### etcd
 
@@ -130,6 +141,8 @@ doit être renouvelé avant échéance.
 # Backups CNPG
 kubectl --kubeconfig ~/.talos/kubeconfig-prod -n immich get backups
 kubectl --kubeconfig ~/.talos/kubeconfig-prod -n securo get backups
+kubectl --kubeconfig ~/.talos/kubeconfig-prod -n netbox get backups
+kubectl --kubeconfig ~/.talos/kubeconfig-prod -n crowdsec get backups
 
 # Backups Longhorn
 kubectl --kubeconfig ~/.talos/kubeconfig-prod -n longhorn-system get backups.longhorn.io
@@ -150,7 +163,8 @@ mc ls --recursive silo/streamixs-backups
 
 Les alertes `CNPGBackupTooOld`, `CNPGLastBackupFailed`,
 `LonghornBackupFailed`, `EtcdBackupJobFailed` et `EtcdBackupStale` couvrent
-les échecs et les retards de backup.
+les échecs et les retards de backup. Limite connue : `CNPGBackupTooOld` filtre
+encore `namespace=~"immich|securo"` et ne couvre donc pas NetBox.
 
 ## Restore CNPG
 

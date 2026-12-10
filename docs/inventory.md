@@ -14,10 +14,12 @@
 
 - Talos : `v1.13.13`
 - Kubernetes : `v1.35.3`
-- Traefik : chart `42.4.3`, image `v3.7.20`
+- Traefik : chart `42.4.3`, image `v3.7.20`, 3 réplicas
 - ArgoCD : chart `9.7.1`, image `v3.4.4`
+- Applications ArgoCD : 21, dont 18 en auto-sync et 3 en manuel
+  (`cilium`, `securo`, `traefik`)
 - Endpoint API : `https://192.168.1.30:6443`
-- Control plane unique : pas de HA. Voir `docs/backup-restore.md`.
+- Control plane unique : pas de HA. Décision DR/RTO suivie dans `TODO.md`.
 
 ## Réseau / LoadBalancer
 
@@ -35,7 +37,7 @@
 | Médias | NFS | `192.168.1.10:/mnt/data/media` (9 Ti, RWX) |
 | Photos Immich | NFS | `192.168.1.10:/mnt/data/photos` (2 Ti, RWX) |
 | Configs apps | Longhorn | PVC RWO, 2 réplicas |
-| DB Immich / Securo | Longhorn via CNPG | PVC RWO |
+| DB Immich / Securo / NetBox / CrowdSec | Longhorn via CNPG | PVC RWO |
 | Backups critiques | MinIO (silo) | `192.168.1.7:9000`, bucket `streamixs-backups`, 48 Go extensible |
 
 ## Services externes
@@ -78,6 +80,7 @@
 | `tautulli.streamixs.com` | Tautulli | forward-auth |
 | `mixarr.streamixs.com` | Mixarr | forward-auth |
 | `cmdarr.streamixs.com` | Cmdarr | forward-auth |
+| `netbox.streamixs.com` | NetBox (CMDB/IPAM) | OIDC natif Pocket-ID |
 
 ## Ports notables
 

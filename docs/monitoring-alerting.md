@@ -211,6 +211,8 @@ volumes Longhorn avant de nettoyer.
 ```bash
 kubectl --kubeconfig ~/.talos/kubeconfig-prod -n immich get cluster immich-db
 kubectl --kubeconfig ~/.talos/kubeconfig-prod -n securo get cluster securo-db
+kubectl --kubeconfig ~/.talos/kubeconfig-prod -n netbox get cluster netbox-db
+kubectl --kubeconfig ~/.talos/kubeconfig-prod -n crowdsec get cluster crowdsec-db
 kubectl --kubeconfig ~/.talos/kubeconfig-prod -n immich \
   get pods -l cnpg.io/cluster=immich-db
 kubectl --kubeconfig ~/.talos/kubeconfig-prod -n securo \
@@ -232,12 +234,14 @@ kubectl --kubeconfig ~/.talos/kubeconfig-prod -n cnpg-system \
 
 Les alertes `CNPGBackupTooOld`, `CNPGLastBackupFailed`,
 `LonghornBackupFailed`, `EtcdBackupJobFailed` et `EtcdBackupStale`
-couvrent les trois mécanismes.
+couvrent les trois mécanismes. Limite connue : `CNPGBackupTooOld` ne cible
+encore que `immich|securo` et ignore NetBox.
 
 ```bash
 # CNPG
 kubectl --kubeconfig ~/.talos/kubeconfig-prod -n immich get backups
 kubectl --kubeconfig ~/.talos/kubeconfig-prod -n securo get backups
+kubectl --kubeconfig ~/.talos/kubeconfig-prod -n netbox get backups
 
 # Longhorn
 kubectl --kubeconfig ~/.talos/kubeconfig-prod -n longhorn-system \
@@ -270,7 +274,8 @@ kubectl --kubeconfig ~/.talos/kubeconfig-prod -n argocd \
 `ArgoCDAppSyncUnknown` signale une erreur de génération de manifeste
 (repo-server, chart Helm, policy réseau, timeout). `ArgoCDAppNotSynced` ignore
 volontairement `cilium` et `securo`, qui sont en sync manuelle ; leur passage
-en `Unknown` reste couvert par l'alerte critique.
+en `Unknown` reste couvert par l'alerte critique. `traefik` est aussi en sync
+manuelle mais n'est pas encore exclu de `ArgoCDAppNotSynced` (TODO).
 
 ### CrashLoopBackOff
 

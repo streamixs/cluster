@@ -47,7 +47,7 @@ La procédure détaillée et les commandes `talosctl` exactes sont dans
 ### Structure
 
 - `talos/prod/` — configs Talos prod (talhelper)
-- `terraform/` — installation ArgoCD + secret age
+- `terraform/` — installation ArgoCD + secrets de bootstrap (age, OIDC)
 - `argocd/apps/` — Applications gérées par ArgoCD
 - `argocd/base/` — bases Kustomize (media, cert-manager, etc.)
 - `argocd/bootstrap/` — ApplicationSet + projets
@@ -59,16 +59,19 @@ La procédure détaillée et les commandes `talosctl` exactes sont dans
 - [`docs/testing.md`](docs/testing.md) — validation avant merge.
 - [`docs/backup-restore.md`](docs/backup-restore.md) — état des backups et restore.
 - [`docs/upgrade-runbook.md`](docs/upgrade-runbook.md) — upgrades Talos/K8s/Cilium/Longhorn/CNPG.
-- [`docs/change-control.md`](docs/change-control.md) — PR, squash, sync manuelle.
+- [`docs/change-control.md`](docs/change-control.md) — PR, squash, auto-sync réel et sync manuelle.
 - [`docs/oauth2-proxy-migration.md`](docs/oauth2-proxy-migration.md) — migration forward-auth → oauth2-proxy (terminée).
 - [`docs/monitoring-alerting.md`](docs/monitoring-alerting.md) — Alertmanager → Telegram et accès Grafana.
 - [`docs/argocd-oidc.md`](docs/argocd-oidc.md) — OIDC Pocket-ID et RBAC ArgoCD.
 - [`docs/network-policies.md`](docs/network-policies.md) — CiliumNetworkPolicy et PSS.
 - [`docs/inventory.md`](docs/inventory.md) — nœuds, IPs, domaines, ports.
-- [`docs/resource-guardrails.md`](docs/resource-guardrails.md) — requests, limites, LimitRange et Phase 2.
+- [`docs/resource-guardrails.md`](docs/resource-guardrails.md) — requests, limites, LimitRange et dimensionnement.
 - [`docs/scripts.md`](docs/scripts.md) — rotation ArgoCD/SOPS.
 - [`docs/hardlinks-media.md`](docs/hardlinks-media.md) — montage NFS unique, hardlinks et permissions.
-- [`docs/crowdsec.md`](docs/crowdsec.md) — detection CrowdSec, CNPG, Console et blocklists.
+- [`docs/crowdsec.md`](docs/crowdsec.md) — CrowdSec, CNPG, Console, Web UI et bouncer Traefik.
+- [`docs/goldilocks.md`](docs/goldilocks.md) — recommandations VPA en lecture seule.
+- [`docs/trivy.md`](docs/trivy.md) — vulnérabilités images, config audit et secrets.
+- [`docs/netbox-plan.md`](docs/netbox-plan.md) — NetBox CMDB/IPAM, état et intégrations.
 
 ### Storage (TrueNAS)
 
@@ -100,14 +103,15 @@ mot de passe admin initial ; voir [`terraform/STATE.md`](terraform/STATE.md).
 
 ### Testing avant merge
 
-- La CI valide sur chaque PR : `yamllint`, rendu de **toutes** les apps
-  (KSOPS inclus), `kubeconform` avec schémas CRD, Terraform, check SOPS,
-  `gitleaks`.
+- La CI valide sur chaque PR : `yamllint`, `SOPS check`, vérification de
+  l'AppProject, `actionlint`/`shellcheck`, `renovate-config-validator`, rendu
+  de **toutes** les apps (KSOPS inclus), `kubeconform` avec schémas CRD,
+  `Pluto`, Terraform et `gitleaks`.
 - Le job agrégé `all-kustomize` sert de gate global pour la branch protection.
 - Un lab `kind`/`k3d` peut être créé à la demande pour un test applicatif ;
   il n'est pas un environnement permanent.
-- Les limites restantes (Pluto, Talos, test d'admission kind) et la checklist
-  sont dans [`docs/testing.md`](docs/testing.md).
+- Les angles morts restants (validation Talos, test d'admission kind, actions
+  non épinglées SHA) et la checklist sont dans [`docs/testing.md`](docs/testing.md).
 
 ### Releases (automatique)
 

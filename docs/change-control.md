@@ -7,8 +7,9 @@
 - Toute modification passe par une branche + PR.
 - Merge uniquement en **squash**.
 - Merge manuel après validation : pas d'auto-merge.
-- Les composants d'infrastructure se synchronisent manuellement ou dans une
-  sync window, avec backup et rollback.
+- Règle cible : les composants d'infrastructure se synchronisent manuellement
+  ou dans une sync window, avec backup et rollback. L'écart avec l'état réel
+  est décrit ci-dessous.
 
 ## État GitHub actuel
 
@@ -30,20 +31,39 @@
   - historique linéaire,
   - squash uniquement, avec titre de PR.
 
-## Apps à risque
+## Auto-sync : état réel (2026-12-10)
 
-Sync manuelle ou sync window recommandée :
+L'ApplicationSet active `prune + selfHeal` par défaut. Trois Applications
+seulement sont exemptées via `ignoreApplicationDifferences` :
 
 - `cilium`
-- `longhorn`
-- `cloudnative-pg`
-- `cert-manager`
-- `traefik`
 - `securo`
-- `immich`
+- `traefik`
 
-Les apps media peuvent rester en auto-sync si les probes et backups sont en
-place.
+Toutes les autres, y compris `longhorn`, `cloudnative-pg`, `cert-manager`,
+`immich`, `monitoring` et `media`, se synchronisent au merge. Conséquence
+directe : **merger une PR Renovate sur un de ces composants déclenche le
+déploiement immédiat**.
+
+| Application | Aujourd'hui | Cible |
+|---|---|---|
+| `cilium` | manuelle | manuelle |
+| `securo` | manuelle | manuelle |
+| `traefik` | manuelle | manuelle |
+| `longhorn` | auto-sync | manuelle / sync window |
+| `cloudnative-pg` | auto-sync | manuelle / sync window |
+| `cert-manager` | auto-sync | manuelle / sync window |
+| `immich` | auto-sync | manuelle / sync window |
+| `monitoring` | auto-sync | sync window |
+| `media` | auto-sync | auto-sync |
+| `traefik-forward-auth` | auto-sync | auto-sync |
+
+Tant que l'écart n'est pas corrigé, prévoir l'exemption dans l'ApplicationSet
+avant un upgrade d'infrastructure. Pour les apps non listées dans
+`ignoreApplicationDifferences`, couper l'auto-sync depuis `kubectl` ne tient
+pas : l'ApplicationSet rétablit le template en quelques secondes. Les trois
+apps déjà exemptées (`cilium`, `securo`, `traefik`) peuvent, elles, être
+basculées depuis `kubectl` sans être écrasées.
 
 ## Ressources à données
 
