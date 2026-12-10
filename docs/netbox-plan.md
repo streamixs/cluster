@@ -1,7 +1,19 @@
 # NetBox — plan de déploiement et d'intégration
 
-> Statut : proposition à valider avant implémentation.
+> Statut : socle déployé en décembre 2026. OIDC Pocket-ID, CNPG avec backup et
+> sync Kubernetes sont en place. Les phases d'intégration (import
+> Proxmox/TrueNAS, check IPAM, runbook) restent ouvertes.
 > Périmètre retenu : DCIM complet + IPAM + catalogue de services + sync Kubernetes.
+
+## État au 2026-12-10
+
+- Application `argocd/apps/netbox` déployée avec le chart `8.4.3`, image
+  `v4.7.6` et OIDC Pocket-ID.
+- `netbox-db` : CNPG 1 instance, backup quotidien vers MinIO (14 j). Restore
+  non testé à ce jour.
+- `netbox-sync` : CronJob toutes les 15 min, token API dédié.
+- Reste à faire : import Proxmox/TrueNAS, check IPAM, `docs/netbox.md`,
+  plugin Kea et validation du restore.
 
 ## Objectif
 
@@ -56,7 +68,7 @@ Traefik (netbox.streamixs.com, TLS wildcard, CrowdSec)
 | Auth | OIDC Pocket-ID | fallback `forward-auth` |
 | Ingress | Traefik + cert-manager | `netbox.streamixs.com` |
 | Secrets | SOPS/KSOPS | secret key, DB, Valkey, OIDC, tokens |
-| Backup | CNPG `ScheduledBackup` | rétention 14 j, restore testé |
+| Backup | CNPG `ScheduledBackup` | rétention 14 j, restore à tester |
 
 ### Compatibilité
 
@@ -146,7 +158,7 @@ Traefik (netbox.streamixs.com, TLS wildcard, CrowdSec)
 - `ScheduledBackup` CNPG + alerte backup.
 
 **Critères** : UI et API NetBox up, login OIDC OK, admin local OK,
-backup CNPG visible, restore testé.
+backup CNPG visible, restore à valider.
 
 ### Phase 2 — inventaire initial (2–3 j)
 

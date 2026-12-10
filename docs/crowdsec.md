@@ -3,9 +3,15 @@
 CrowdSec analyse les logs Traefik et produit des decisions (bans) a partir de
 scenarios locaux et, apres enrolement, des blocklists communautaires.
 
-Le deploiement actuel est en **detection seule** : aucun bouncer n'est monte
-dans Traefik, donc rien n'est bloque pour l'instant. La phase 2 ajoute le
-middleware Traefik.
+Le deploiement actuel combine **detection et blocage** : l'agent et le LAPI
+produisent des decisions, et le middleware Traefik `crowdsec-bouncer` les
+applique sur toutes les IngressRoutes publiques. Le plugin communautaire
+`maxlerebourg/crowdsec-bouncer-traefik-plugin` `v1.4.5` est monte dans
+Traefik ; le middleware est place **avant** `forward-auth` pour bloquer l'IP
+avant l'authentification.
+
+En mode `stream`, le plugin garde en cache les IP bannies et interroge le LAPI
+toutes les 60 s, sans appel par requete.
 
 ## Architecture
 
@@ -23,8 +29,7 @@ base ne montent pas l'hote.
 
 Les NetworkPolicies limitent :
 
-- LAPI `8080` : agent CrowdSec, namespace `traefik` (phase bouncer), sondes
-  locales ;
+- LAPI `8080` : agent CrowdSec, bouncer Traefik, sondes locales ;
 - LAPI `6060` et agent `6060` : Prometheus ;
 - base `5432` : LAPI, replication CNPG, operateur `cnpg-system` ;
 - sorties LAPI/agent : DNS, PostgreSQL, et Internet `443` pour le Console,
@@ -79,7 +84,7 @@ kubectl -n crowdsec logs ds/crowdsec-agent --tail=100
 kubectl -n crowdsec logs deploy/crowdsec-lapi --tail=100
 ```
 
-Pour tester une decision sans bouncer (elle ne bloquera rien) :
+Pour tester une decision, utiliser une IP de test (elle sera bloquee) :
 
 ```bash
 kubectl -n crowdsec exec deploy/crowdsec-lapi -- \
@@ -100,7 +105,7 @@ avoir ajoute `ENROLL_KEY` et redemarre le LAPI :
 Les decisions sont stockees dans PostgreSQL. Elles restent reconstructibles :
 la configuration et la cle d'enrolement sont dans Git/SOPS.
 
-## Phase 2 : bouncer Traefik
+## Bouncer Traefik (actif)
 
 Le bouncer est installe et attache a **toutes les IngressRoutes publiques** :
 ArgoCD, auth/oauth, media, monitoring, Immich, Plex, Securo, Hermes, TrueNAS,

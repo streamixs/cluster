@@ -1,6 +1,7 @@
-# Roadmap & Retrospective
+# Roadmap & retrospective
 
-> Revue 2026-11-27 — passage à un seul environnement permanent.
+> Revue 2026-12-10 — état vérifié sur le cluster prod. Le backlog détaillé et
+> les cases à cocher sont dans `TODO.md`.
 
 ## Décision
 
@@ -20,106 +21,119 @@ Backups + restore        — filet de sécurité
 Pas de staging permanent, pas de second ArgoCD, pas de données de prod dans un
 cluster de test.
 
+## État actuel (2026-12-10)
+
+- **4 nœuds** Talos `v1.13.13`, Kubernetes `v1.35.3` : 1 control plane
+  (`.30`) et 3 workers (`.40`, `.41`, `.42`).
+- **21 Applications ArgoCD** : 18 en auto-sync `prune + selfHeal`, 3 en sync
+  manuelle (`cilium`, `securo`, `traefik`).
+- **Backups** : CNPG Immich/Securo/NetBox, Longhorn `critical-daily` et etcd
+  quotidien. Pas encore de copie offsite ni de snapshots TrueNAS.
+- **Auth** : Pocket-ID + oauth2-proxy sur la majorité des UI ; OIDC natif pour
+  ArgoCD, Immich, Securo, Hermes, NetBox.
+- **Réseau** : Cilium 1.20.5 (kube-proxy replacement, L2, Hubble) et Traefik
+  `v3.7.20` en 3 réplicas.
+- **Observabilité** : Prometheus, Grafana, Loki, Promtail, Alertmanager →
+  Telegram.
+- **Sécurité** : SOPS + Age + KSOPS, CrowdSec (bouncer actif), Trivy,
+  Goldilocks, PSS partiel.
+- **CI** : rendu de toutes les apps, kubeconform + CRDs, Pluto,
+  actionlint/shellcheck, Terraform, SOPS, gitleaks, job agrégé.
+
 ## Ce qui fonctionne bien
 
-- **GitOps** : Talos + Cilium + ArgoCD ApplicationSet, auto-discovery des apps.
-- **Un seul environnement** : moins de maintenance, moins de risques.
-- **Secrets** : SOPS + Age + KSOPS, secret-scan en CI.
-- **Auth centralisée** : Pocket-ID + oauth2-proxy sur la majorité des UI.
-- **ArgoCD** : OIDC Pocket-ID + RBAC groupe `admin`, AppProject limité aux
-  namespaces et kinds utilisés.
-- **Observabilité** : Prometheus, Grafana, Loki, Promtail, Alertmanager →
-  Telegram et règles cert-manager/Longhorn/disque/CNPG.
-- **Stockage** : Longhorn pour les PVC RWO, NFS TrueNAS pour les médias/photos.
-- **Réseau** : Cilium kube-proxy replacement, L2 announcements, IP pool.
-- **Upgrades** : `etcd-backup`, `k8s-upgrade-check`, `talos-upgrade-check`.
+- **GitOps** : ApplicationSet, auto-discovery des apps, ArgoCD OIDC/RBAC.
+- **Un seul environnement** : moins de maintenance et moins de risques.
+- **Secrets** : SOPS + Age + KSOPS, secret-scan en CI, rotation outillée.
+- **Auth centralisée** : Pocket-ID + oauth2-proxy, exceptions documentées.
+- **Observabilité** : métriques, logs, alertes Telegram et tableaux Grafana.
+- **Stockage** : Longhorn pour les PVC RWO, NFS TrueNAS pour les médias et les
+  photos.
+- **Upgrades** : snapshots etcd, préflight Kubernetes/Talos, runbooks.
+- **Change control** : PR obligatoire, checks requis, squash only, pas
+  d'auto-merge.
 
 ## Risques critiques restants
 
-### 1. Aucun backup
+### 1. Reprise après sinistre encore incomplète
 
-Pas de backup CNPG, Longhorn, etcd automatisé, ni de copie offline de la clé
-age. C'est le risque numéro un pour Immich, Securo, Hermes et les configs.
+Un seul control plane et un seul etcd. Le snapshot etcd est testé, pas le
+restore complet. Les backups sont sur le même hôte Proxmox que TrueNAS, sans
+copie offsite, et la clé age n'a pas de copie hors ligne. Les photos et médias
+NFS n'ont pas de snapshots ZFS.
 
-### 2. ArgoCD : surface réduite mais critique
+### 2. Change control réel incomplet
 
-ArgoCD est derrière OIDC Pocket-ID + RBAC (groupe `admin`) et l'AppProject est
-limité aux namespaces et kinds réellement utilisés. Le repo-server détient
-toujours la clé age et exécute des plugins, et il n'y a pas encore de
-NetworkPolicy dédiée à ArgoCD.
+L'auto-sync est le défaut : `longhorn`, `cloudnative-pg`, `cert-manager`,
+`immich` et `monitoring` s'upgradent au merge. La règle « infra en sync
+manuelle » n'est vraie que pour trois apps. Il manque aussi les sync waves,
+`Prune=false` sur les ressources à données et les notifications ArgoCD.
 
-### 3. Segmentation réseau insuffisante
+### 3. Surface d'attaque non bornée
 
-NetworkPolicies uniquement sur Securo et Hermes. Media, Immich, ArgoCD, auth,
-monitoring et external-services ne sont pas cloisonnés.
+PSS absent sur `securo`, `traefik`, `cnpg-system` et `argo-rollouts`.
+NetworkPolicies absentes sur `media`, `immich`, `monitoring`, `goldilocks`,
+`trivy-system` et `argo-rollouts`. Les images sont majoritairement épinglées
+par tag, sans digest ni signature, et Trivy ne bloque pas.
 
-### 4. CI partielle
+### 4. Dette opérationnelle
 
-Depuis #224, toutes les apps sont rendues (KSOPS inclus), les CRDs sont
-validées via le catalogue Datree, Terraform et les secrets SOPS sont vérifiés,
-et le job agrégé `all-kustomize` existe. Il reste : Pluto, `actionlint`,
-`shellcheck`, validation Talos et test d'admission kind/k3d.
+Longhorn `1.7.2` a plusieurs mineures de retard. Promtail est en fin de vie.
+L'app `media` reste monolithique. Argo Rollouts est installé sans aucun
+`Rollout`. Le bootstrap Talos/Cilium/ArgoCD n'est pas rejouable à blanc et le
+state Terraform local contient des secrets en clair.
 
 ## Plan d'amélioration
 
-### Phase 1 — Finaliser la suppression du dev
+### Phase 1 — Données et reprise (P0)
 
-- [x] Supprimer `talos/dev/`.
-- [x] Makefile prod-only, `make gitops`.
-- [x] Terraform par défaut sur `kubeconfig-prod`.
-- [x] Labels ArgoCD `env: prod`.
-- [x] Documentation alignée sur un seul environnement.
-- [x] Runbooks dans `docs/`.
-- [ ] Nettoyer les ressources runtime dev (cluster Docker, kubeconfig, state).
-- [ ] La branche `develop` n'est plus utilisée ; sa suppression remote est laissée
-      à ta main (pas de suppression automatique).
+- [ ] Copie offsite chiffrée + test de restore depuis cette copie.
+- [ ] Clé age offline (gestionnaire de mots de passe + support hors ligne).
+- [ ] Snapshots ZFS + réplication TrueNAS pour photos et médias.
+- [ ] Policy MinIO restreinte au bucket `streamixs-backups`.
+- [ ] Restore etcd sur cluster jetable et RTO mesuré.
+- [ ] Décision 1 CP + restore ou 3 CP, avec RTO/RPO écrits.
+- [ ] Restore NetBox testé ; décision pour la base CrowdSec.
+- [ ] Alerte backup CNPG étendue à NetBox.
 
-### Phase 2 — CI de validation complète
+### Phase 2 — Change control (P0/P1)
 
-- [x] Rendre toutes les apps, y compris KSOPS.
-- [x] Kubeconform avec schémas CRD.
-- [ ] Pluto.
-- [x] Terraform fmt/validate.
-- [ ] Actionlint, shellcheck, renovate-config-validator.
-- [ ] Actions GitHub épinglées par SHA.
-- [x] Job CI agrégé `all-kustomize`.
-- [x] Branch protection sur `main` (PR + checks requis + squash only + pas de
-      force push).
-- [ ] `make validate` local.
-- [ ] Auto-merge Renovate désactivé et merges manuels documentés.
-
-### Phase 3 — Backups et restore
-
-- [ ] CNPG → MinIO/S3.
-- [ ] Longhorn backup target + RecurringJob.
-- [ ] etcd snapshot automatisé + chiffré + hors cluster.
-- [ ] Snapshots ZFS/réplication TrueNAS.
-- [ ] Clé age offline.
-- [ ] Test de restore documenté.
-
-### Phase 4 — Change control
-
-- [ ] Sync manuelle ou sync windows pour l'infra.
-- [ ] `Prune=false` sur CRDs/PVC/Clusters CNPG.
-- [ ] Retirer le hook PreDelete Longhorn.
-- [ ] Sync waves.
+- [ ] Passer Longhorn, CNPG, cert-manager et Immich en manuel ou sync window.
+- [ ] Sync waves CNPG → bases, cert-manager → Traefik, monitoring → moniteurs.
+- [ ] `Prune=false` sur CRDs, PVC/PV et clusters CNPG.
+- [ ] Retirer ou sécuriser le hook PreDelete Longhorn.
 - [ ] Notifications ArgoCD.
+- [ ] Bootstrap rejouable sur lab, state Terraform sauvegardé et protégé.
 
-### Phase 5 — Robustesse
+### Phase 3 — Réduction de surface (P1)
 
-- [ ] Probes, PDB, resources, priorityClass.
-- [ ] Anti-affinité Traefik (oauth2-proxy a déjà une anti-affinité required).
-- [ ] NetworkPolicies et PSS.
-- [ ] Découper l'app media.
-- [ ] Renovate : `minimumReleaseAge`, managers manquants.
+- [ ] PSS sur les namespaces applicatifs restants.
+- [ ] NetworkPolicies sur media, immich, monitoring, goldilocks, trivy et
+      argo-rollouts.
+- [ ] Images par digest, signature cosign et admission.
+- [ ] Policy-as-code en CI (PSS, probes, resources, NetworkPolicy).
+- [ ] Longhorn 1.7.2 → 1.8 → … avec backup et `preUpgradeChecker`.
+- [ ] oauth2-proxy restreint à un groupe, rate limiting Traefik, anti-affinité
+      Traefik.
 
-### Phase 6 — Exploitation
+### Phase 4 — Exploitation (P2)
 
-- [x] Runbooks bootstrap/testing/upgrade/backup/change-control/inventaire.
-- [ ] Décision 1 CP vs 3 CP, RTO/RPO.
-- [ ] Chiffrement des disques Talos.
-- [ ] ExternalDNS, Gatus, Crowdsec.
-- [ ] Promtail → Grafana Alloy.
+- [ ] Découper l'app `media` et factoriser qbittorrent/qbittorrent-seed.
+- [ ] Canary Argo Rollouts ou désinstallation.
+- [ ] Probes manquantes et stabilité kube-state-metrics.
+- [ ] Promtail → Grafana Alloy, ExternalDNS, Gatus/blackbox.
+- [ ] Renovate (`minimumReleaseAge`, managers manquants) et CI (actions SHA,
+      Talos, admission kind/k3d).
+- [ ] NetBox : import Proxmox/TrueNAS, check IPAM, runbook.
+- [ ] Nettoyage des volumes Longhorn orphelins et des namespaces vides.
+
+### Phase 5 — Dette (P3)
+
+- [ ] Renommage `traefik-forward-auth` → `oauth2-proxy`.
+- [ ] Suppression des scripts de migration terminés.
+- [ ] Réglages Talos (hugepages, inotify).
+- [ ] Chiffrement des disques Talos et réflexion sur etcd au repos.
+- [ ] Backend Terraform chiffré avec locking.
 
 ## Non-objectifs
 
@@ -136,7 +150,8 @@ et le job agrégé `all-kustomize` existe. Il reste : Pluto, `actionlint`,
 - Checks CI obligatoires.
 - Pas d'auto-merge : merge manuel après validation.
 - Les composants d'infrastructure se synchronisent manuellement, avec backup
-  et plan de rollback.
+  et plan de rollback. C'est la cible ; l'écart actuel est suivi dans
+  `TODO.md` et `docs/change-control.md`.
 
 L'état exact des réglages GitHub et la procédure sont dans
 `docs/change-control.md`.

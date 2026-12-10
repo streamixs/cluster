@@ -1,8 +1,9 @@
 # Garde-fous de ressources
 
-Cette page decrit la passe « Phase 1 » : garantir a chaque conteneur une
-request et une limite, sans modifier les valeurs des workloads bursty qui
-seront recalibres en Phase 2.
+Cette page decrit le dimensionnement des workloads : Phase 1 (requests et
+limites pour chaque conteneur), puis Phase 2 (recalibrage des workloads
+bursty). Les valeurs ci-dessous sont celles appliquees au 2026-12-10 ; elles
+restent a surveiller avec Goldilocks et `kubectl top`.
 
 ## Objectif
 
@@ -97,6 +98,9 @@ particuliers sont dans `argocd/apps/argocd/limitrange.yaml`,
 | Argo Rollouts | 10m / 32Mi | 100m / 128Mi |
 | etcd-snapshot cleanup | 10m / 32Mi | 100m / 128Mi |
 | etcd-snapshot talos-backup | 100m / 128Mi | 500m / 512Mi |
+| CrowdSec agent | 50m / 128Mi | 500m / 256Mi |
+| CrowdSec LAPI | 100m / 256Mi | 500m / 512Mi |
+| CrowdSec Web UI | 100m / 256Mi | 500m / 1Gi |
 | CrowdSec wait-for-db / wait-for-lapi | 10m / 16Mi - 5m / 16Mi | 100m / 64Mi - 100m / 50Mi |
 | CrowdSec web UI bootstrap | 50m / 64Mi | 200m / 128Mi |
 | Jellyseerr fix-permissions | 10m / 16Mi | 50m / 64Mi |
@@ -157,8 +161,8 @@ kubectl --kubeconfig ~/.talos/kubeconfig-prod top pods -A
 4. Cilium, un noeud a la fois (`maxUnavailable: 1`).
 5. Longhorn (manager, driver, UI), puis surveiller les rebuilds.
 6. `terraform apply` pour ArgoCD.
-7. Phase 2 media : Plex, qBittorrent et *arr ; surveiller les rechecks
-   qBittorrent et les flux Plex apres le rollout.
+7. Media (Plex, qBittorrent et *arr) : surveiller les rechecks qBittorrent et
+   les flux Plex apres le rollout.
 
 Les LimitRanges ne modifient pas les pods deja crees. Les pods dynamiques de
 Longhorn gardent leurs ressources actuelles jusqu'a leur prochain
