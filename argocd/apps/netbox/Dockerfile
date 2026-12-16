@@ -1,4 +1,4 @@
-FROM netboxcommunity/netbox:v4.7.6
+FROM netboxcommunity/netbox:v4.7.7
 
 LABEL org.opencontainers.image.source="https://github.com/streamixs/cluster"
 
