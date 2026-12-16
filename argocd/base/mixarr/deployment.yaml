@@ -21,7 +21,7 @@ spec:
         fsGroupChangePolicy: "OnRootMismatch"
       containers:
         - name: mixarr
-          image: ghcr.io/aquantumofdonuts/mixarr:v3.0.1
+          image: ghcr.io/aquantumofdonuts/mixarr:v3.0.3
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
