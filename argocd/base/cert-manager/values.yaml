@@ -44,11 +44,14 @@ startupapicheck:
     limits:
       cpu: 100m
       memory: 128Mi
+# Resolveurs publics pour la verification de propagation DNS-01.
+# Quad9 (9.9.9.9) repond REFUSED depuis l'IP publique du cluster et bloquait
+# tout renouvellement: ne pas le remettre sans verifier `dig @9.9.9.9`.
 extraArgs:
-  - --dns01-recursive-nameservers=1.1.1.1:53,9.9.9.9:53
+  - --dns01-recursive-nameservers=1.1.1.1:53,8.8.8.8:53
   - --dns01-recursive-nameservers-only
 podDnsPolicy: None
 podDnsConfig:
   nameservers:
     - 1.1.1.1
-    - 9.9.9.9
+    - 8.8.8.8
