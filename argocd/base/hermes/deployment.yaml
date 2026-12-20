@@ -36,6 +36,53 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       initContainers:
+        # --- Proprietaire de /opt/data -------------------------------------
+        # Depuis v1.0.x, le dashboard joint la gateway par un socket de
+        # controle sous HERMES_HOME (/opt/data) et refuse ce chemin s'il
+        # n'appartient pas a l'UID courant:
+        #
+        #   gateway_inaccessible:unsafe_control_path (/opt/data is owned by
+        #   uid 0, expected uid 10000 (gateway user); chown it to the gateway
+        #   user)
+        #
+        # Symptome: login OIDC reussi, mais le WebSocket /api/ws de l'app est
+        # ferme (code 4513). Telegram, qui parle a la gateway en direct,
+        # continue de marcher.
+        #
+        # La racine d'un volume Longhorn est creee root:root et `fsGroup` ne
+        # change que le groupe. Seul root peut en changer le proprietaire:
+        # ce conteneur tourne donc en UID 0, mais avec la seule capability
+        # CHOWN (admise par PSS baseline) et un chown NON recursif de la
+        # racine. Le contenu appartient deja a 10000. Idempotent: no-op des le
+        # deuxieme demarrage.
+        - name: fix-data-owner
+          image: busybox:1.38.0
+          imagePullPolicy: IfNotPresent
+          command: ['chown', '10000:10000', '/opt/data']
+          resources:
+            requests:
+              cpu: "10m"
+              memory: "16Mi"
+            limits:
+              cpu: "50m"
+              memory: "32Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+              add:
+                - CHOWN
+            readOnlyRootFilesystem: true
+            runAsNonRoot: false
+            runAsUser: 0
+            runAsGroup: 0
+            privileged: false
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - name: data
+              mountPath: /opt/data
         # --- Pourquoi cet initContainer existe -----------------------------
         # L'image demarre s6-overlay 3.2.3.0 en PID 1. Au boot, son `preinit`
         # verifie que /run appartient a l'UID courant et, sinon, le repare --
@@ -53,8 +100,8 @@ spec:
         #
         # La parade: un initContainer qui tourne lui aussi en 10000 cree un
         # sous-dossier dans l'emptyDir -- ce sous-dossier herite donc de
-        # l'UID 10000 -- et le conteneur principal le monte en `subPath`. Zero
-        # conteneur root dans le pod, et tout le securityContext est conserve.
+        # l'UID 10000 -- et le conteneur principal le monte en `subPath`. Pas
+        # de root ici, et tout le securityContext est conserve.
         #
         # emptyDir sur disque et non `medium: Memory`: s6 execute des binaires
         # depuis /run, le volume doit etre exec. C'est le cas des emptyDir sur
