@@ -13,7 +13,7 @@ helmCharts:
     namespace: goldilocks
     releaseName: goldilocks
     repo: https://charts.fairwinds.com/stable
-    version: 11.3.2
+    version: 11.3.3
     valuesFile: values.yaml
     # Le sous-chart VPA installe ses CRDs dans crds/ : sans includeCRDs,
     # les objets VPA crees par Goldilocks ne seraient pas reconnus.
