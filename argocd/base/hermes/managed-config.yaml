@@ -62,3 +62,26 @@ data:
         base_url: http://192.168.1.22:11434/v1
         api_mode: chat_completions
         discover_models: true
+
+    # Transcription des messages vocaux Telegram. Les defauts de l'image
+    # (v1.0.8) sont `language: "en"` -- choisi car l'auto-detection de
+    # Whisper se trompe sur les clips courts -- et le modele `base`: un vocal
+    # en francais etait donc decode comme de l'anglais.
+    #
+    # provider `local`: faster-whisper dans le pod, rien ne sort du cluster
+    # hormis le telechargement initial. Au premier vocal, Hermes installe
+    # faster-whisper a la demande dans /opt/data (security.allow_lazy_installs,
+    # vrai par defaut) puis recupere le modele sur huggingface.co (egress 443
+    # deja autorise); un redemarrage du pod peut etre demande apres cette
+    # installation. Tout est mis en cache sur le PVC.
+    #
+    # `small` (~500 Mio en RAM, int8 sur CPU) est le compromis qualite/memoire
+    # pour du francais; `medium` ne tiendrait pas sous la limite de 2 Gio.
+    # unload_after_idle_seconds libere le modele apres 5 min sans vocal, pour
+    # ne pas immobiliser cette memoire en permanence.
+    stt:
+      provider: local
+      language: fr
+      local:
+        model: small
+        unload_after_idle_seconds: 300
