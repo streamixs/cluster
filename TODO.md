@@ -45,12 +45,14 @@
 - [ ] **Sync waves** : CNPG → Immich/Securo/NetBox/CrowdSec,
       cert-manager → Traefik, monitoring → ServiceMonitors.
 - [ ] **`Prune=false`** sur les CRDs, PVC/PV et clusters CNPG.
-- [ ] **Hook PreDelete Longhorn** : le retirer ou le sécuriser.
 - [ ] **Notifications ArgoCD** : aucun service ni trigger configuré
       aujourd'hui.
-- [ ] **Longhorn 1.7.2** : plusieurs mineures de retard. Planifier
-      1.8 → 1.9 → … avec snapshot etcd + backup Longhorn, puis réactiver
-      `preUpgradeChecker`.
+- [ ] **Longhorn 1.7.2** : six mineures de retard. Campagne 1.8.2 → 1.9.2 →
+      1.10.5 → 1.11.3 → 1.12.2 → 1.13.1, un palier à la fois en sync
+      manuelle, avec snapshot etcd, backup Longhorn et copie locale des
+      configs media (`scripts/backup-configs-local.sh`). Garder
+      `preUpgradeChecker.jobEnabled: false` (recommandé par le chart avec
+      ArgoCD), le contrôle `upgradeVersionCheck` du manager reste actif.
 - [ ] **Bootstrap rejouable** : Talos, Cilium et ArgoCD sont posés par
       `make`/Terraform. Le state Terraform local contient la clé age et le
       mot de passe admin en clair. Tester un bootstrap à blanc sur lab et

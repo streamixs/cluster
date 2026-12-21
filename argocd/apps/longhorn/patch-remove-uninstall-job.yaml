@@ -1,0 +1,13 @@
+# Le chart rend un Job longhorn-uninstall (hook Helm pre-delete). Il etait
+# converti en hook ArgoCD PreDelete: supprimer l'Application lancait alors la
+# desinstallation de Longhorn, volumes et backups compris si le flag de
+# confirmation etait pose. Avec preserveResourcesOnDeletion sur
+# l'ApplicationSet, supprimer l'Application doit laisser Longhorn en place.
+# Une desinstallation reste possible a la main (helm ou kubectl), en
+# connaissance de cause.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: longhorn-uninstall
+  namespace: longhorn-system
+$patch: delete

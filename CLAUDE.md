@@ -150,8 +150,10 @@ Exceptions assumées :
 ### Key Config Details
 
 - ArgoCD : branche cible `main`
-- ArgoCD : 21 Applications, 18 en auto-sync `prune + selfHeal` ; sync manuelle
-  pour `cilium`, `securo` et `traefik` (exceptions de l'ApplicationSet)
+- ArgoCD : 21 Applications en auto-sync `prune + selfHeal` par défaut ;
+  `cilium`, `securo`, `traefik` et `longhorn` sont exemptées dans
+  l'ApplicationSet et peuvent passer en sync manuelle via `kubectl`
+  (voir `docs/change-control.md`)
 - Kubeconfig prod : `~/.talos/kubeconfig-prod`
 - State Terraform local pour l'instant : voir `terraform/STATE.md`
 - Tous les ingresses utilisent le wildcard `*.streamixs.com` (cert-manager + Cloudflare DNS01)

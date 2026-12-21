@@ -89,6 +89,15 @@
       automerge: false,
     },
     {
+      // Longhorn n'accepte que la mineure suivante (1.7 -> 1.8 -> ...) et
+      // ne supporte aucun downgrade. Une PR par mineure, a merger dans
+      // l'ordre, palier par palier (voir docs/upgrade-runbook.md).
+      matchDatasources: ["helm"],
+      matchPackageNames: ["longhorn"],
+      separateMultipleMinor: true,
+      addLabels: ["needs-manual-sync"],
+    },
+    {
       matchUpdateTypes: ["major"],
       automerge: false,
       addLabels: ["major-update"],
