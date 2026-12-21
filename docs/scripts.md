@@ -34,6 +34,23 @@ Points d'attention :
 - purger l'ancienne clé du state Terraform et des backups,
 - commiter `.sops.yaml` + les fichiers re-chiffrés.
 
+## `scripts/backup-configs-local.sh`
+
+Copie locale, sur le poste qui lance le script, des volumes de config des apps
+media (*arr, Plex, Jellyseerr, qBittorrent, autobrr, qui, cmdarr, mixarr).
+Ces volumes ne sont pas dans le RecurringJob Longhorn `critical-daily` faute
+de place sur MinIO : le script sert de filet avant une opération risquée sur
+Longhorn (upgrade, maintenance de nœud).
+
+```bash
+scripts/backup-configs-local.sh                # ~/backups/streamixs/configs-<date>
+scripts/backup-configs-local.sh /Volumes/USB   # autre destination
+```
+
+Une archive `.tar.gz` par app, copiée à chaud via `kubectl exec ... tar`. Les
+caches, logs et `MediaCover` sont exclus (Plex : `Cache`, `Logs`,
+`Crash Reports`). Le restore est décrit en tête du script.
+
 ## `make secret-edit`
 
 Édite un secret SOPS en place.

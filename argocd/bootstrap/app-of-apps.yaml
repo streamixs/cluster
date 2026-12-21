@@ -39,6 +39,12 @@ spec:
     - name: traefik
       jsonPointers:
         - /spec/syncPolicy/automated
+    # Longhorn: un upgrade passe par six mineures consecutives (1.7 -> 1.13),
+    # sans downgrade possible. Chaque palier doit etre synchronise a la main,
+    # apres snapshot etcd et backup, pas au merge de la PR.
+    - name: longhorn
+      jsonPointers:
+        - /spec/syncPolicy/automated
   generators:
     - git:
         repoURL: https://github.com/streamixs/cluster

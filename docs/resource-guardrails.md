@@ -70,7 +70,7 @@ particuliers sont dans `argocd/apps/argocd/limitrange.yaml`,
 | Traefik (x3) | 50m / 128Mi | 1 CPU / 512Mi |
 | Longhorn manager | 50m / 384Mi | 200m / 512Mi |
 | Longhorn driver-deployer et UI | 10m / 32Mi | 100m / 128Mi |
-| Longhorn jobs post-upgrade/uninstall | 10m / 32Mi | 100m / 128Mi |
+| Longhorn job post-upgrade | 10m / 32Mi | 100m / 128Mi |
 | ArgoCD controller | 100m / 1Gi | 500m / 1,5Gi |
 | ArgoCD server | 20m / 128Mi | 200m / 256Mi |
 | ArgoCD repo-server | 50m / 256Mi | 1 CPU / 1Gi |

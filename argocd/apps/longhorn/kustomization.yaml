@@ -21,7 +21,7 @@ helmCharts:
     includeCRDs: true
 
 patches:
-  - path: patch-uninstall-hook.yaml
+  - path: patch-remove-uninstall-job.yaml
 
   # Le chart Longhorn 1.7.2 n'expose pas de resources pour ses composants.
   # Valeurs mesurees sur le cluster: manager 38-80m / 247-305Mi.
@@ -118,27 +118,6 @@ patches:
           spec:
             containers:
               - name: longhorn-post-upgrade
-                resources:
-                  requests:
-                    cpu: 10m
-                    memory: 32Mi
-                  limits:
-                    cpu: 100m
-                    memory: 128Mi
-
-  - target:
-      kind: Job
-      name: longhorn-uninstall
-    patch: |
-      apiVersion: batch/v1
-      kind: Job
-      metadata:
-        name: longhorn-uninstall
-      spec:
-        template:
-          spec:
-            containers:
-              - name: longhorn-uninstall
                 resources:
                   requests:
                     cpu: 10m
