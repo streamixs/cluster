@@ -29,7 +29,7 @@ spec:
         compression: gzip
       data:
         compression: gzip
-  imageName: tensorchord/cloudnative-vectorchord:17-1.1.1@sha256:bb7eb8442f76b1e74911f28585019a77022911f8cfa2ddcfb166ea6af85abd09
+  imageName: tensorchord/cloudnative-vectorchord:17.9-1.1.1@sha256:82f9b46c9149681f2897bd221772a3b22a74784256f1154c91eb10c6785800d5
   postgresql:
     shared_preload_libraries:
       - vchord.so

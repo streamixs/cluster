@@ -131,13 +131,14 @@
       automerge: false,
     },
     {
-      // vectorchord (Postgres Immich et Securo): tag `<PG majeur>-<vchord>`.
-      // La majeure Postgres est figee en `compatibility`: passer de 17 a 18
-      // est une migration CNPG, pas un bump d'image. Seule la version de
-      // l'extension avance, et elle impose un `ALTER EXTENSION vchord UPDATE`.
+      // vectorchord (Postgres Immich et Securo): tag `<PG>.<mineure>-<vchord>`
+      // (ex. 17.9-1.1.1). La majeure Postgres est figee en `compatibility`:
+      // passer de 17 a 18 est une migration CNPG, pas un bump d'image. La
+      // version vchord sert de major/minor/patch (un bump impose un
+      // `ALTER EXTENSION vchord UPDATE`), la mineure Postgres de build.
       matchDatasources: ["docker"],
       matchPackageNames: ["tensorchord/cloudnative-vectorchord"],
-      versioning: "regex:^(?<compatibility>\\d+)-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
+      versioning: "regex:^(?<compatibility>\\d+)\\.(?<build>\\d+)-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
       automerge: false,
     },
     {
