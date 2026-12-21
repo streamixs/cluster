@@ -33,7 +33,7 @@ spec:
   # dont securo a besoin. Le chart amont utilise pgvector/pgvector:pg16, mais
   # introduire une seconde image Postgres dans le cluster pour la meme
   # capacite n'aurait pas de sens.
-  imageName: tensorchord/cloudnative-vectorchord:17
+  imageName: tensorchord/cloudnative-vectorchord:17.9-1.1.1@sha256:82f9b46c9149681f2897bd221772a3b22a74784256f1154c91eb10c6785800d5
   bootstrap:
     initdb:
       database: securo

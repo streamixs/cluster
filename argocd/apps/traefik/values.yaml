@@ -62,7 +62,11 @@ ports:
   websecure:
     transport:
       respondingTimeouts:
-        readTimeout: "0s"
+        # Duree max de lecture d'une requete complete, corps compris. "0s"
+        # (aucune limite) laissait les connexions lentes ouvertes sans fin sur
+        # l'entree publique. 10 min couvre un gros upload video Immich sur
+        # une liaison montante lente; au-dela, decouper ou passer par le LAN.
+        readTimeout: "600s"
 
 tlsStore:
   default:
@@ -83,8 +87,8 @@ metrics:
       enabled: true
 
 # Bouncer CrowdSec (plugin communautaire, version pinnee). Le Middleware
-# "crowdsec-bouncer" est dans le namespace crowdsec; il n'est attache a aucune
-# route pour l'instant. La route canary sera ajoutee separement.
+# "crowdsec-bouncer" est dans le namespace crowdsec et il est attache aux
+# IngressRoutes publiques (voir argocd/base/*/ingressroute.yaml).
 experimental:
   plugins:
     bouncer:

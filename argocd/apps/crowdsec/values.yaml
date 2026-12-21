@@ -81,7 +81,10 @@ lapi:
       storageClassName: longhorn
   extraInitContainers:
     - name: wait-for-db
-      image: postgres:17-alpine
+      # Seul pg_isready sert ici: on reste sur le client de la meme majeure
+      # que le serveur CNPG. Tag complet + digest, suivi par le manager
+      # Renovate kubernetes.
+      image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
       command: ["/bin/sh", "-c"]
       args:
         - >-

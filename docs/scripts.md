@@ -42,9 +42,3 @@ Points d'attention :
 make secret-edit FILE=argocd/base/securo/secrets/securo-secret.yaml
 make secret-keys FILE=argocd/base/securo/secrets/securo-secret.yaml
 ```
-
-## `scripts/hermes-migrate-pod.yaml`
-
-Pod de migration one-shot des données Hermes du Mac vers le PVC. La migration
-est terminée : ce manifeste est conservé uniquement comme référence historique
-et peut être supprimé.

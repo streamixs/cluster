@@ -156,9 +156,10 @@ spec:
             # boucle d'authentification echoue.
             - name: HERMES_DASHBOARD_PUBLIC_URL
               value: https://hermes.streamixs.com
-            # OIDC natif contre Pocket-ID, en plus du forward-auth place devant
-            # par Traefik. Le plugin `self-hosted` (active dans le managed
-            # scope) verifie l'ID token contre le jwks_uri decouvert.
+            # OIDC natif contre Pocket-ID, seule authentification du dashboard
+            # (le forward-auth Traefik a ete retire, voir ingressroute.yaml).
+            # Le plugin `self-hosted` (active dans le managed scope) verifie
+            # l'ID token contre le jwks_uri decouvert.
             - name: HERMES_DASHBOARD_OIDC_ISSUER
               value: https://auth.streamixs.com
             # Client public: le flux est authorization-code + PKCE, il n'y a

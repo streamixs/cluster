@@ -91,6 +91,9 @@ et attend que tous les nœuds soient `Ready`.
 make argocd
 ```
 
+`make argocd` affiche le plan Terraform et demande une confirmation avant
+de l'appliquer : relire le plan, en particulier la version du chart.
+
 Terraform installe ArgoCD et crée le secret `sops-age` à partir de
 `.config/age.agekey`.
 

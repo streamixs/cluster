@@ -115,10 +115,9 @@
       // ecarte les tags CalVer, ainsi que `latest`, `stable`, `main`, les
       // variantes `-desktop`, `-amd64`/`-arm64` et les builds `-prNNN`.
       //
-      // Pas d'auto-merge, pour la meme raison qu'autobrr juste en dessous:
-      // un bump redemarre le pod, ce qui coupe la gateway Telegram. Les tags
-      // sortant presque tous les jours, l'auto-merge patch de la regle
-      // generale provoquerait un redemarrage quotidien subi.
+      // `automerge: false` est redondant avec la regle globale, garde pour
+      // le cas ou elle serait assouplie: un bump redemarre le pod, ce qui
+      // coupe la gateway Telegram, et les tags sortent presque tous les jours.
       matchDatasources: ["docker"],
       matchPackageNames: ["nousresearch/hermes-agent"],
       versioning: "regex:^v(?<major>\\d{1,3})\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
@@ -132,21 +131,34 @@
       automerge: false,
     },
     {
+      // vectorchord (Postgres Immich et Securo): tag `<PG>.<mineure>-<vchord>`
+      // (ex. 17.9-1.1.1). La majeure Postgres est figee en `compatibility`:
+      // passer de 17 a 18 est une migration CNPG, pas un bump d'image. La
+      // version vchord sert de major/minor/patch (un bump impose un
+      // `ALTER EXTENSION vchord UPDATE`), la mineure Postgres de build.
+      matchDatasources: ["docker"],
+      matchPackageNames: ["tensorchord/cloudnative-vectorchord"],
+      versioning: "regex:^(?<compatibility>\\d+)\\.(?<build>\\d+)-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
+      automerge: false,
+    },
+    {
       // `chore` est marque hidden dans release-please-config.json: un
       // `chore(deps):` ne bumpe rien et n'apparait pas au CHANGELOG, donc la
       // version restait figee quoi qu'on merge. En emettant `fix(deps):`,
       // chaque update merge donne un bump patch (0.6.0 -> 0.6.1) et une
       // ligne de CHANGELOG sous "Bug Fixes".
-      matchDepTypes: ["dependencies"],
+      // Pas de filtre matchDepTypes: images Docker et charts Helm n'ont pas
+      // le depType `dependencies`, la regle ne s'appliquait donc jamais.
       matchPackageNames: ["*"],
       semanticCommitType: "fix",
     },
   ],
 
-  // Manager kubernetes: pas active par defaut, on opt-in sur argocd/base
-  // pour que Renovate detecte les `image:` dans les Deployments / StatefulSets.
+  // Manager kubernetes: pas active par defaut, on opt-in sur argocd/base et
+  // argocd/apps pour que Renovate detecte les `image:` dans les Deployments,
+  // StatefulSets et CronJobs (NetBox valkey/sync vivent dans argocd/apps).
   kubernetes: {
-    managerFilePatterns: ["/^argocd/base/.+\\.ya?ml$/"],
+    managerFilePatterns: ["/^argocd/(base|apps)/.+\\.ya?ml$/"],
   },
 
   customManagers: [
@@ -176,6 +188,18 @@
       matchStrings: [
         "# renovate: datasource=(?<datasource>[a-z-]+) depName=(?<depName>\\S+)\\s+image:\\s*\\S+:(?<currentValue>[^\"'\\s@]+)",
       ],
+    },
+    {
+      // Image d'un Cluster CloudNativePG (`imageName:`), invisible du manager
+      // kubernetes qui ne lit que `image:`. Tag complet + digest: sans digest,
+      // un redemarrage d'instance pouvait tirer une autre version de
+      // l'extension (vectorchord) sous le meme tag.
+      customType: "regex",
+      managerFilePatterns: ["/^argocd/.+\\.ya?ml$/"],
+      matchStrings: [
+        "imageName:\\s*(?<depName>[^\\s:@]+):(?<currentValue>[^\\s@]+)(@(?<currentDigest>sha256:[a-f0-9]{64}))?",
+      ],
+      datasourceTemplate: "docker",
     },
     {
       // Version epinglee dans une variable Terraform. Le manager terraform
