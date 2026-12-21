@@ -228,7 +228,8 @@ Points propres à certains paliers :
 | Date | Palier | Résultat |
 |---|---|---|
 | 2026-12-21 | 1.7.2 → 1.8.2 | OK. BackupTarget `default` migrée et `Available`, 45 volumes en moteur v1.8.2 (upgrade moteur auto activé à la main) |
-| | 1.8.2 → 1.9.2 | PR ouverte |
+| 2026-12-21 | 1.8.2 → 1.9.2 | OK. Synchronisé automatiquement au merge (auto-sync encore actif), 45 volumes passés seuls en moteur v1.9.2 |
+| | 1.9.2 → 1.10.5 | PR ouverte |
 
 ## CNPG
 
