@@ -10,6 +10,10 @@ defaultSettings:
   nodeDownPodDeletionPolicy: delete-both-statefulset-and-deployment-pod
   # Permet de sauvegarder un volume dont le pod est arrete.
   allowRecurringJobWhileVolumeDetached: true
+  # Apres chaque upgrade du manager, Longhorn passe tout seul les volumes sur
+  # la nouvelle engine image, un volume par noeud a la fois (attaches a chaud,
+  # detaches compris). 0 = upgrade moteur manuel, volume par volume.
+  concurrentAutomaticEngineUpgradePerNodeLimit: 1
 
 # Depuis 1.8, la cible de backup est une ressource BackupTarget (`default`)
 # et ne passe plus par defaultSettings.backupTarget.
