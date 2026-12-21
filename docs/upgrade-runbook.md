@@ -220,7 +220,7 @@ Points propres à certains paliers :
   `defaultBackupStore` (ConfigMap `longhorn-default-resource`, ressource
   `BackupTarget` `default`). Vérifier qu'elle est `Available`.
 - 1.10 : toutes les CRDs Longhorn doivent n'avoir que `v1beta2` dans
-  `status.storedVersions` avant le palier.
+  `status.storedVersions` avant le palier (vérifié le 2026-12-21 : OK).
 - 1.12 : viser 1.12.2 (NetworkPolicies internes actives par défaut depuis
   1.12.1, appliquées par Cilium).
 - 1.13 : `csi.allowControllerSecretAccess: false`.
