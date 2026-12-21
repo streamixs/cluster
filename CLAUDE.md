@@ -159,7 +159,7 @@ Exceptions assumées :
 - Tous les ingresses utilisent le wildcard `*.streamixs.com` (cert-manager + Cloudflare DNS01)
 - Talos : `v1.13.13`, Kubernetes : `v1.35.3`
 - ArgoCD : chart `9.7.1`, image `v3.4.4`
-- Longhorn : chart `1.8.2` (campagne 1.7 → 1.13 en cours, voir `docs/upgrade-runbook.md`)
+- Longhorn : chart `1.9.2` (campagne 1.7 → 1.13 en cours, voir `docs/upgrade-runbook.md`)
 - PSS et NetworkPolicies sont partiels : voir `TODO.md` et `docs/network-policies.md`
 - YAML style : 2-space indent, max 140 char lines, no document-start markers
 - Documentation : `docs/`, en français

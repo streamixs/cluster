@@ -205,9 +205,11 @@ Procédure d'un palier :
 2. Merger la PR du palier, puis sync manuelle de `longhorn` dans ArgoCD.
 3. Attendre que les pods `longhorn-manager` soient tous `Running` dans la
    nouvelle version ; aucun `strict decoding error` dans les logs.
-4. Upgrade du moteur des volumes (UI, ou setting
-   `concurrent-automatic-engine-upgrade-per-node-limit` à 1), puis supprimer
-   l'ancienne engine image quand elle n'a plus de volume.
+4. Upgrade du moteur des volumes : automatique depuis 1.9.2
+   (`concurrentAutomaticEngineUpgradePerNodeLimit: 1` dans les values).
+   Suivre avec
+   `kubectl -n longhorn-system get volumes.longhorn.io -o custom-columns=NAME:.metadata.name,STATE:.status.state,IMAGE:.status.currentImage`,
+   puis supprimer l'ancienne engine image quand son REFCOUNT est à 0.
 5. Vérifier : volumes `healthy`, PVC `Bound`, apps OK, backup manuel réussi,
    scrape Prometheus, ArgoCD `Synced/Healthy`.
 6. Noter le palier dans le journal ci-dessous, attendre 48 h avant le suivant.
@@ -225,7 +227,8 @@ Points propres à certains paliers :
 
 | Date | Palier | Résultat |
 |---|---|---|
-| | 1.7.2 → 1.8.2 | PR ouverte |
+| 2026-12-21 | 1.7.2 → 1.8.2 | OK. BackupTarget `default` migrée et `Available`, 45 volumes en moteur v1.8.2 (upgrade moteur auto activé à la main) |
+| | 1.8.2 → 1.9.2 | PR ouverte |
 
 ## CNPG
 
