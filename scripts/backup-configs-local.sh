@@ -55,7 +55,9 @@ for entry in "${APPS[@]}"; do
   printf '==> %-18s %s -> %s\n' "$app" "$path" "$out"
   # GNU tar sort en 1 si un fichier change pendant la lecture (logs, base
   # ouverte) : on juge sur l'archive produite, pas sur le code retour.
-  kubectl -n "$NS" exec "deploy/$app" -- tar czf - -C "$path" "${args[@]}" . >"$out" || true
+  # `${args[@]+...}` : le bash 3.2 de macOS traite un tableau vide comme
+  # non défini sous `set -u`.
+  kubectl -n "$NS" exec "deploy/$app" -- tar czf - -C "$path" ${args[@]+"${args[@]}"} . >"$out" || true
   if [ -s "$out" ] && tar tzf "$out" >/dev/null 2>&1; then
     printf '    OK (%s)\n' "$(du -h "$out" | cut -f1)"
   else
@@ -66,7 +68,7 @@ done
 
 echo
 echo "Archives dans $DEST"
-if ((${#failed[@]})); then
+if [ "${#failed[@]}" -gt 0 ]; then
   echo "A reprendre à la main : ${failed[*]}"
   exit 1
 fi
