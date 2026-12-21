@@ -16,14 +16,14 @@ helmCharts:
     namespace: longhorn-system
     releaseName: longhorn
     repo: https://charts.longhorn.io
-    version: 1.7.2
+    version: 1.8.2
     valuesFile: values.yaml
     includeCRDs: true
 
 patches:
   - path: patch-remove-uninstall-job.yaml
 
-  # Le chart Longhorn 1.7.2 n'expose pas de resources pour ses composants.
+  # Le chart Longhorn n'expose pas de resources pour ses composants.
   # Valeurs mesurees sur le cluster: manager 38-80m / 247-305Mi.
   - target:
       kind: DaemonSet

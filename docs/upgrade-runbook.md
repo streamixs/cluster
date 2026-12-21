@@ -188,14 +188,44 @@ minor.
 
 ## Longhorn
 
-Version actuelle : chart `1.7.2`. Plusieurs mineures de retard ; prévoir un
-chemin d'upgrade progressif (1.8 → 1.9 → …), pas un saut direct.
+Campagne en cours : 1.7.2 → 1.8.2 → 1.9.2 → 1.10.5 → 1.11.3 → 1.12.2 →
+1.13.1. Longhorn n'accepte que la mineure suivante et ne supporte aucun
+downgrade : une PR et une sync manuelle par palier. L'app `longhorn` est en
+sync manuelle (voir `docs/change-control.md`).
 
-1. Vérifier `preUpgradeChecker` (actuellement désactivé).
-2. Vérifier les volumes `healthy` et les réplicas.
-3. Lire les release notes Longhorn.
-4. Mettre à jour le chart dans `argocd/apps/longhorn/kustomization.yaml`.
-5. Sync manuelle, surveiller les volumes et les nœuds.
+`preUpgradeChecker.jobEnabled` reste à `false` (recommandé par le chart avec
+ArgoCD) ; le contrôle de version du manager (`upgradeVersionCheck`) reste
+actif et bloque un saut de mineure.
+
+Procédure d'un palier :
+
+1. Avant : `make etcd-backup`, `scripts/backup-configs-local.sh`, backup
+   manuel `critical-daily` arrivé dans MinIO, aucun volume `faulted` ou
+   `degraded`, aucun BackingImage en échec.
+2. Merger la PR du palier, puis sync manuelle de `longhorn` dans ArgoCD.
+3. Attendre que les pods `longhorn-manager` soient tous `Running` dans la
+   nouvelle version ; aucun `strict decoding error` dans les logs.
+4. Upgrade du moteur des volumes (UI, ou setting
+   `concurrent-automatic-engine-upgrade-per-node-limit` à 1), puis supprimer
+   l'ancienne engine image quand elle n'a plus de volume.
+5. Vérifier : volumes `healthy`, PVC `Bound`, apps OK, backup manuel réussi,
+   scrape Prometheus, ArgoCD `Synced/Healthy`.
+6. Noter le palier dans le journal ci-dessous, attendre 48 h avant le suivant.
+
+Points propres à certains paliers :
+
+- 1.8 : la cible de backup passe de `defaultSettings.backupTarget` à
+  `defaultBackupStore` (ConfigMap `longhorn-default-resource`, ressource
+  `BackupTarget` `default`). Vérifier qu'elle est `Available`.
+- 1.10 : toutes les CRDs Longhorn doivent n'avoir que `v1beta2` dans
+  `status.storedVersions` avant le palier.
+- 1.12 : viser 1.12.2 (NetworkPolicies internes actives par défaut depuis
+  1.12.1, appliquées par Cilium).
+- 1.13 : `csi.allowControllerSecretAccess: false`.
+
+| Date | Palier | Résultat |
+|---|---|---|
+| | 1.7.2 → 1.8.2 | PR ouverte |
 
 ## CNPG
 

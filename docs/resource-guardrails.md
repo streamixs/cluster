@@ -22,7 +22,7 @@ limites connues.
    dynamiquement par un operateur.
 3. **Workloads dynamiques** (Longhorn, Trivy, backups CNPG) : ils heritent du
    LimitRange du namespace. Leurs ressources ne sont pas dans Git parce que
-   le chart 1.7.2 de Longhorn ne les expose pas et que l'operateur Trivy ne
+   le chart Longhorn ne les expose pas et que l'operateur Trivy ne
    permet pas de les fixer par values.
 
 ## LimitRange
