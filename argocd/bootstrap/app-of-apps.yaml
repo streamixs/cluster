@@ -6,6 +6,14 @@ metadata:
   labels:
     env: prod
 spec:
+  # Supprimer ou renommer un dossier argocd/apps/<app> supprime l'Application
+  # generee. Sans ce reglage, la suppression part en cascade sur tout ce que
+  # l'Application a deploye: le CNI pour cilium, les PVC et les clusters CNPG
+  # pour les apps avec donnees. Avec lui, seules les Applications disparaissent
+  # et les ressources restent en place, orphelines, jusqu'a un nettoyage
+  # explicite. Prerequis a tout renommage d'app (ex. traefik-forward-auth).
+  syncPolicy:
+    preserveResourcesOnDeletion: true
   # Sans ceci, l'ApplicationSet reecrit le spec des Applications qu'il genere
   # et un passage en sync manuelle est annule en quelques secondes.
   # Cilium est le CNI: un upgrade traverse plusieurs minors consecutifs et
@@ -79,8 +87,9 @@ spec:
           - ApplyOutOfSyncOnly=true
           - SkipDryRunOnMissingResource=true
           - RespectIgnoreDifferences=true
-          - --enable-helm
-          - --load-restrictor=LoadRestrictionsNone
+        # --enable-helm et le load restrictor ne sont pas des syncOptions:
+        # ils sont portes par kustomize.buildOptions dans argocd-cm, pose par
+        # Terraform (terraform/resources/argocd/argocd-values.yaml).
         retry:
           limit: 3
           backoff:

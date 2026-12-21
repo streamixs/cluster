@@ -80,7 +80,12 @@ endif
 argocd: ## Deployer ArgoCD via Terraform
 	@echo "==> Deploiement d'ArgoCD via Terraform..."
 	cd $(TF_DIR) && terraform init
-	cd $(TF_DIR) && terraform apply -auto-approve -var="kubeconfig=$(KUBECONFIG)"
+	@# Pas d'apply -auto-approve sur la prod: un bump du chart ArgoCD doit etre
+	@# relu. On applique exactement le plan affiche, rien d'autre.
+	cd $(TF_DIR) && terraform plan -out=argocd.tfplan -var="kubeconfig=$(KUBECONFIG)"
+	@printf "Appliquer ce plan sur la prod ? [y/N] "; read -r ans; [ "$$ans" = "y" ] || \
+		{ rm -f $(TF_DIR)/argocd.tfplan; echo "Annule."; exit 1; }
+	cd $(TF_DIR) && terraform apply argocd.tfplan && rm -f argocd.tfplan
 	@echo "==> ArgoCD deploye."
 	@echo ""
 	@echo "Mot de passe admin ArgoCD :"

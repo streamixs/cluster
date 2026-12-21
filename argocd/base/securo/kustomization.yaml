@@ -74,6 +74,10 @@ patches:
   # dump.rdb version 17 illisible apres un changement de digest entre noeuds.
   # Le cache/broker Celery est reconstructible; on demarre dans /data/redis
   # vide, sans RDB ni AOF.
+  # L'image est desormais epinglee (tag complet + digest) par ce patch, au
+  # lieu du `8-alpine` flottant du chart: tous les noeuds tournent le meme
+  # binaire. Le patch cible le conteneur par son nom, il ne depend donc pas
+  # du nom d'image rendu par le chart. Suivi par le manager Renovate kubernetes.
   - target: {kind: StatefulSet, name: securo-redis-master}
     patch: |
       apiVersion: apps/v1
@@ -88,6 +92,7 @@ patches:
               fsGroup: 1000
             containers:
               - name: redis
+                image: redis:8.12.2-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
                 command:
                   - sh
                   - -c

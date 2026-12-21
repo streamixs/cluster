@@ -15,3 +15,10 @@ spec:
       crowdsecLapiHost: crowdsec-service.crowdsec.svc.cluster.local:8080
       crowdsecLapiPath: /
       crowdsecLapiKeyFile: /etc/traefik/crowdsec/BOUNCER_KEY_traefik
+      # Echecs consecutifs de mise a jour du cache toleres avant de bloquer.
+      # Le defaut du plugin (0) bloque au premier echec: un LAPI injoignable
+      # renvoyait alors 403 sur toutes les routes publiques, ArgoCD compris.
+      # A 5 (soit ~5 min en mode stream), un redemarrage du LAPI ou de sa base
+      # passe sans coupure; au-dela, on reste fail-closed. Valeur -1 = ne
+      # jamais bloquer.
+      updateMaxFailure: 5
