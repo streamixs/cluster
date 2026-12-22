@@ -220,7 +220,7 @@ Points propres à certains paliers :
   `defaultBackupStore` (ConfigMap `longhorn-default-resource`, ressource
   `BackupTarget` `default`). Vérifier qu'elle est `Available`.
 - 1.10 : toutes les CRDs Longhorn doivent n'avoir que `v1beta2` dans
-  `status.storedVersions` avant le palier.
+  `status.storedVersions` avant le palier (vérifié le 2026-12-21 : OK).
 - 1.12 : viser 1.12.2 (NetworkPolicies internes actives par défaut depuis
   1.12.1, appliquées par Cilium).
 - 1.13 : `csi.allowControllerSecretAccess: false`.
@@ -228,7 +228,8 @@ Points propres à certains paliers :
 | Date | Palier | Résultat |
 |---|---|---|
 | 2026-12-21 | 1.7.2 → 1.8.2 | OK. BackupTarget `default` migrée et `Available`, 45 volumes en moteur v1.8.2 (upgrade moteur auto activé à la main) |
-| | 1.8.2 → 1.9.2 | PR ouverte |
+| 2026-12-21 | 1.8.2 → 1.9.2 | OK. Synchronisé automatiquement au merge (auto-sync encore actif), 45 volumes passés seuls en moteur v1.9.2 |
+| | 1.9.2 → 1.10.5 | PR ouverte |
 
 ## CNPG
 
