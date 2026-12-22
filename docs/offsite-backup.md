@@ -33,11 +33,17 @@ brew install b2-tools rclone sops
    **région se choisit à la création du compte** et ne change plus ensuite :
    prendre *EU Central*. Activer la double authentification.
 2. Dans la console, *Application Keys* → *Generate New Master Application Key*,
-   puis se connecter avec cette clé :
+   puis se connecter avec cette clé (la saisie de l'`applicationKey` est
+   masquée) :
 
    ```bash
-   b2 account authorize
+   b2 account authorize <keyID de la clé maître> > /dev/null
    ```
+
+   - Garder `> /dev/null` : sans lui, la commande affiche l'`applicationKey` en
+     clair. Ne jamais coller cette sortie dans un chat ou un ticket.
+   - Il faut la **clé maître**. Une clé limitée à un bucket ne peut pas créer la
+     clé du cluster : l'étape 4 échouerait avec `unauthorized`.
 
 3. Créer le bucket privé, avec 30 jours d'historique. Le nom doit être unique
    chez Backblaze, d'où le suffixe :
@@ -47,6 +53,12 @@ brew install b2-tools rclone sops
    b2 bucket create \
      --lifecycle-rule '{"daysFromHidingToDeleting": 30, "daysFromUploadingToHiding": null, "fileNamePrefix": ""}' \
      "$BUCKET" allPrivate
+   ```
+
+   Contrôler que la règle est enregistrée (`"daysFromHidingToDeleting": 30`) :
+
+   ```bash
+   b2 bucket get "$BUCKET" | grep daysFromHidingToDeleting
    ```
 
 4. Créer la clé du cluster, limitée à ce bucket et **sans `deleteFiles`** :
