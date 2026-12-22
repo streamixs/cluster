@@ -224,8 +224,8 @@ Les backups sont configurés : voir `docs/backup-restore.md`. Pour un échec de
 backup :
 
 ```bash
-kubectl --kubeconfig ~/.talos/kubeconfig-prod -n immich get backups,scheduledbackups
-kubectl --kubeconfig ~/.talos/kubeconfig-prod -n securo get backups,scheduledbackups
+kubectl --kubeconfig ~/.talos/kubeconfig-prod -n immich get backups.postgresql.cnpg.io,scheduledbackups
+kubectl --kubeconfig ~/.talos/kubeconfig-prod -n securo get backups.postgresql.cnpg.io,scheduledbackups
 kubectl --kubeconfig ~/.talos/kubeconfig-prod -n cnpg-system \
   logs deploy/cnpg-cloudnative-pg --tail=200
 ```
@@ -239,9 +239,9 @@ encore que `immich|securo` et ignore NetBox.
 
 ```bash
 # CNPG
-kubectl --kubeconfig ~/.talos/kubeconfig-prod -n immich get backups
-kubectl --kubeconfig ~/.talos/kubeconfig-prod -n securo get backups
-kubectl --kubeconfig ~/.talos/kubeconfig-prod -n netbox get backups
+kubectl --kubeconfig ~/.talos/kubeconfig-prod -n immich get backups.postgresql.cnpg.io
+kubectl --kubeconfig ~/.talos/kubeconfig-prod -n securo get backups.postgresql.cnpg.io
+kubectl --kubeconfig ~/.talos/kubeconfig-prod -n netbox get backups.postgresql.cnpg.io
 
 # Longhorn
 kubectl --kubeconfig ~/.talos/kubeconfig-prod -n longhorn-system \

@@ -139,10 +139,10 @@ doit être renouvelé avant échéance.
 
 ```bash
 # Backups CNPG
-kubectl --kubeconfig ~/.talos/kubeconfig-prod -n immich get backups
-kubectl --kubeconfig ~/.talos/kubeconfig-prod -n securo get backups
-kubectl --kubeconfig ~/.talos/kubeconfig-prod -n netbox get backups
-kubectl --kubeconfig ~/.talos/kubeconfig-prod -n crowdsec get backups
+kubectl --kubeconfig ~/.talos/kubeconfig-prod -n immich get backups.postgresql.cnpg.io
+kubectl --kubeconfig ~/.talos/kubeconfig-prod -n securo get backups.postgresql.cnpg.io
+kubectl --kubeconfig ~/.talos/kubeconfig-prod -n netbox get backups.postgresql.cnpg.io
+kubectl --kubeconfig ~/.talos/kubeconfig-prod -n crowdsec get backups.postgresql.cnpg.io
 
 # Backups Longhorn
 kubectl --kubeconfig ~/.talos/kubeconfig-prod -n longhorn-system get backups.longhorn.io

@@ -82,7 +82,7 @@ particuliers sont dans `argocd/apps/argocd/limitrange.yaml`,
 | NetBox valkey | 50m / 100Mi | 200m / 128Mi |
 | NetBox sync | 100m / 128Mi | 500m / 512Mi |
 | Immich server | 100m / 1,5Gi | 1 CPU / 2,5Gi |
-| Immich machine-learning | 100m / 256Mi | 1 CPU / 512Mi |
+| Immich machine-learning | 100m / 256Mi | 1 CPU / 2Gi |
 | Immich valkey | 50m / 64Mi | 200m / 128Mi |
 | Securo redis | 50m / 64Mi | 200m / 128Mi |
 | Grafana | 50m / 384Mi | 500m / 512Mi |

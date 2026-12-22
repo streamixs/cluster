@@ -14,8 +14,10 @@ helmCharts:
   - name: immich
     namespace: immich
     releaseName: immich
-    repo: https://immich-app.github.io/immich-charts
-    version: 0.12.0
+    # Le depot Helm HTTP est abandonne en amont (fige en 0.12.1), le chart
+    # n'est plus publie qu'en OCI.
+    repo: oci://ghcr.io/immich-app/immich-charts
+    version: 0.14.0
     valuesFile: values.yaml
     includeCRDs: false
 
