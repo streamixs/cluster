@@ -12,11 +12,9 @@
 ## P0 — Données et reprise
 
 - [ ] **Copie offsite** : MinIO et TrueNAS sont sur le même hôte Proxmox.
-      Ajouter une cible hors site (R2/B2, disque USB, autre machine),
-      chiffrée, et tester un restore depuis cette copie.
-- [ ] **Clé age offline** : copie dans un gestionnaire de mots de passe et sur
-      un support hors ligne. Sans elle, les secrets SOPS et le state
-      Terraform sont irrécupérables.
+      CronJobs `offsite-minio` et `offsite-photos` écrits
+      (`docs/offsite-backup.md`). Reste à créer le bucket, remplir le Secret,
+      vérifier le premier envoi et tester un restore depuis cette copie.
 - [ ] **Snapshots TrueNAS** : ZFS + réplication pour `/mnt/data/photos` et
       `/mnt/data/media` (~11 To). Ce n'est pas couvert par le silo de 48 Go.
 - [ ] **Policy MinIO** : restreindre la clé au seul bucket
@@ -128,6 +126,7 @@
 
 ## Fait
 
+- [x] Clé age copiée hors ligne (confirmé le 2026-12-22).
 - [x] Revue 2026-12-21 : `preserveResourcesOnDeletion` sur l'ApplicationSet,
       images épinglées tag complet + digest (vectorchord, valkey, python,
       postgres init CrowdSec, Redis Securo) et suivies par Renovate

@@ -58,8 +58,8 @@ cluster de test.
 ### 1. Reprise après sinistre encore incomplète
 
 Un seul control plane et un seul etcd. Le snapshot etcd est testé, pas le
-restore complet. Les backups sont sur le même hôte Proxmox que TrueNAS, sans
-copie offsite, et la clé age n'a pas de copie hors ligne. Les photos et médias
+restore complet. Les backups sont sur le même hôte Proxmox que TrueNAS ; la
+copie hors site est écrite mais pas encore testée. Les photos et médias
 NFS n'ont pas de snapshots ZFS.
 
 ### 2. Change control réel incomplet
@@ -88,7 +88,7 @@ state Terraform local contient des secrets en clair.
 ### Phase 1 — Données et reprise (P0)
 
 - [ ] Copie offsite chiffrée + test de restore depuis cette copie.
-- [ ] Clé age offline (gestionnaire de mots de passe + support hors ligne).
+- [x] Clé age offline (gestionnaire de mots de passe + support hors ligne).
 - [ ] Snapshots ZFS + réplication TrueNAS pour photos et médias.
 - [ ] Policy MinIO restreinte au bucket `streamixs-backups`.
 - [ ] Restore etcd sur cluster jetable et RTO mesuré.

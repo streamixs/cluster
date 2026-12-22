@@ -59,3 +59,8 @@ caches, logs et `MediaCover` sont exclus (Plex : `Cache`, `Logs`,
 make secret-edit FILE=argocd/base/securo/secrets/securo-secret.yaml
 make secret-keys FILE=argocd/base/securo/secrets/securo-secret.yaml
 ```
+
+## `scripts/offsite-secret.sh` et `scripts/offsite-rclone.sh`
+
+Remplissage du Secret de la copie hors site, puis accès à cette copie depuis le
+Mac (contrôle et restore). Voir [`offsite-backup.md`](offsite-backup.md).

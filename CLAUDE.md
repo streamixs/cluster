@@ -71,7 +71,7 @@ ArgoCD uses an **ApplicationSet** (`argocd/bootstrap/app-of-apps.yaml`) that aut
 `argocd/apps/`:
 - **argocd** — IngressRoute, PDB, NetworkPolicies et PriorityClass (l'installation Helm est gérée par Terraform)
 - **argo-rollouts** — installé mais aucun `Rollout` déployé (dette à trancher)
-- **backup** — CronJob snapshot etcd (zstd + age), LimitRange et NetworkPolicy
+- **backup** — CronJob snapshot etcd (zstd + age), copie hors site chiffrée (MinIO + photos), LimitRange et NetworkPolicy
 - **cert-manager** — wildcard `*.streamixs.com` via Cloudflare DNS01 (pods dans `kube-system`)
 - **cilium** — CNI + kube-proxy replacement + L2 announcements + Hubble
 - **cloudnative-pg** — operator Postgres (utilisé par Immich, Securo, NetBox et CrowdSec)
@@ -187,6 +187,7 @@ Config yamllint dans `.yamllint.yaml`. Le fichier `argocd/base/cert-manager/issu
 - `docs/bootstrap-prod.md` — Bootstrap prod détaillé
 - `docs/testing.md` — Validation avant merge + lab jetable
 - `docs/backup-restore.md` — Backups et restore
+- `docs/offsite-backup.md` — Copie hors site chiffrée (B2) et restore
 - `docs/upgrade-runbook.md` — Upgrades Talos/K8s/Cilium/Longhorn/CNPG
 - `docs/change-control.md` — PR, squash, auto-sync réel et sync manuelle
 - `docs/oauth2-proxy-migration.md` — Migration forward-auth → oauth2-proxy (terminée)

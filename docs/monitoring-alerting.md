@@ -235,7 +235,8 @@ kubectl --kubeconfig ~/.talos/kubeconfig-prod -n cnpg-system \
 Les alertes `CNPGBackupTooOld`, `CNPGLastBackupFailed`,
 `LonghornBackupFailed`, `EtcdBackupJobFailed` et `EtcdBackupStale`
 couvrent les trois mécanismes. Limite connue : `CNPGBackupTooOld` ne cible
-encore que `immich|securo` et ignore NetBox.
+encore que `immich|securo` et ignore NetBox. `OffsiteBackupJobFailed` et
+`OffsiteBackupStale` surveillent la copie hors site (`docs/offsite-backup.md`).
 
 ```bash
 # CNPG

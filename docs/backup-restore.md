@@ -16,7 +16,8 @@ décembre 2026.
 | `securo-attachments` | Longhorn `RecurringJob` | quotidien 03:00 | 7 backups | automatisé, testé (volume vide) |
 | `crowdsec-web-ui-data` | Longhorn `RecurringJob` | quotidien 03:00 | 7 backups | automatisé |
 | etcd | `talos-backup` CronJob | quotidien 03:30 | 14 j | automatisé, snapshot testé |
-| Photos / médias NFS | snapshots TrueNAS | à définir | à définir | **non couvert** |
+| Photos Immich | copie hors site `offsite-photos` | quotidien 05:00 | miroir + 30 j | à mettre en service |
+| Médias NFS | snapshots TrueNAS | à définir | à définir | **non couvert** |
 | Configs Plex / *arr | non sauvegardées | — | — | reconstruisibles |
 | Prometheus / Loki | non sauvegardés | — | — | métriques/logs |
 
@@ -35,7 +36,7 @@ décembre 2026.
   `192.168.1.7:9000` ; le WAL archiving est repassé au vert et le backup a
   terminé en 21 s.
 - **Reste à faire** : restore etcd sur un cluster jetable, restore NetBox,
-  copie offsite, snapshots TrueNAS, clé age offline.
+  restore depuis la copie hors site, snapshots TrueNAS.
 
 Le bucket MinIO est `streamixs-backups` sur `192.168.1.7:9000`
 (console `http://192.168.1.7:9001`). Le disque fait 48 Go et peut être
@@ -51,17 +52,18 @@ agrandi. Préfixes utilisés :
 
 > Le silo est sur le **même hôte Proxmox** que TrueNAS. Il protège contre une
 > erreur humaine, une corruption ou une panne du cluster, mais pas contre la
-> perte de l’hôte Proxmox. Une copie hors Proxmox reste nécessaire (TODO P0).
+> perte de l’hôte Proxmox. C'est le rôle de la copie hors site chiffrée, voir
+> [`offsite-backup.md`](offsite-backup.md).
 
 ## Ce qui n’est pas encore couvert
 
-- **Photos et médias** : ~11 To sur NFS. Il faut des snapshots ZFS et de la
-  réplication sur TrueNAS, pas un backup dans les 48 Go.
+- **Photos et médias** : pas de snapshots ZFS sur TrueNAS. Les photos (167 Go)
+  partent hors site, les médias ne sont pas copiés.
 - **Configs Plex / *arr** : reconstruisibles, exclues volontairement pour
   préserver l’espace du silo.
-- **Copie offsite** : à ajouter (R2/B2, disque USB ou autre machine).
-- **Clé age offline** : la clé privée doit être copiée dans un gestionnaire de
-  mots de passe ou sur un support hors ligne. Elle ne doit **jamais** être
+- **Copie hors site** : restore à tester depuis la copie, voir
+  [`offsite-backup.md`](offsite-backup.md).
+- **Clé age** : copiée hors ligne. Elle ne doit **jamais** être
   stockée sur le silo.
 - **NetBox** : le backup CNPG existe mais le restore n'a pas été testé.
 - **CrowdSec** : la base CNPG n'a pas de `ScheduledBackup`. Les décisions et

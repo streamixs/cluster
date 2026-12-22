@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: offsite-config
+data:
+  # Remotes rclone, communs aux deux CronJobs. Les identifiants viennent des
+  # Secrets, le remote `vault` (chiffrement) est complete par offsite-sync.sh.
+  RCLONE_CONFIG_SILO_TYPE: s3
+  RCLONE_CONFIG_SILO_PROVIDER: Minio
+  RCLONE_CONFIG_SILO_NO_CHECK_BUCKET: "true"
+  RCLONE_CONFIG_OFFSITE_TYPE: s3
+  RCLONE_CONFIG_OFFSITE_PROVIDER: Other
+  # Path style : un seul nom d'hote a autoriser dans la NetworkPolicy.
+  RCLONE_CONFIG_OFFSITE_FORCE_PATH_STYLE: "true"
+  RCLONE_CONFIG_OFFSITE_NO_CHECK_BUCKET: "true"
+  RCLONE_CONFIG_VAULT_TYPE: crypt
+  # 2 Mio/s (~17 Mbit/s) en journee, sans limite la nuit.
+  RCLONE_BWLIMIT: "08:00,2M 23:00,off"
+  TZ: Europe/Paris
+  HOME: /tmp

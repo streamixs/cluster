@@ -102,8 +102,9 @@ d'un noeud laisse le pod deplace en `Pending` jusqu'au retour du noeud.
 
 | Secret | Emplacement |
 |---|---|
-| Clé age | `.config/age.agekey` (gitignored, à sauvegarder offline) |
+| Clé age | `.config/age.agekey` (gitignored, copie hors ligne faite) |
 | Credentials MinIO backups | `.config/minio-backup.env` (gitignored) + Secrets SOPS |
+| Copie hors site (S3 + chiffrement) | `argocd/base/backup/secrets/offsite-credentials.yaml` |
 | Secrets SOPS | fichiers `*.sops.yaml` et `*/secrets/*.yaml` |
 | State Terraform | `terraform/terraform.tfstate` (local, contient des secrets) |
 | Client secret OIDC ArgoCD | `.config/argocd-oidc-secret` (gitignored) + state Terraform |
