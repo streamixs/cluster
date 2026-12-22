@@ -283,16 +283,17 @@ spec:
   cluster:
     name: immich-db
 EOF
-kubectl -n immich get backup immich-db-pre-v4 -w
+# (nom complet obligatoire : `backup` seul désigne la ressource de Longhorn)
+kubectl -n immich get backups.postgresql.cnpg.io immich-db-pre-v4 -w
 
 # 2. Dump local, c'est lui qui sert au retour arrière
 DB=$(kubectl -n immich get pod \
   -l cnpg.io/cluster=immich-db,cnpg.io/instanceRole=primary -o name)
-kubectl -n immich exec "$DB" -c postgres -- \
-  pg_dump -Fc immich > ~/immich-pre-v4.dump
-ls -lh ~/immich-pre-v4.dump
-kubectl -n immich exec -i "$DB" -c postgres -- \
-  pg_restore --list < ~/immich-pre-v4.dump | tail -3
+kubectl -n immich exec "$DB" -c postgres -- bash -c \
+  'set -o pipefail; pg_dump -Fc immich | tee >(sha256sum >&2); s=$?; sleep 1; exit $s' \
+  > ~/immich-pre-v4.dump && echo "DUMP OK"
+# Les deux empreintes (pod puis Mac) doivent être identiques
+shasum -a 256 ~/immich-pre-v4.dump
 
 # 3. Place libre : les tables de vecteurs sont réécrites
 kubectl -n immich exec "$DB" -c postgres -- df -h /var/lib/postgresql/data
