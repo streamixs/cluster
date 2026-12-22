@@ -240,6 +240,119 @@ Points propres à certains paliers :
 4. Sync manuelle de l'opérateur.
 5. Vérifier les clusters CNPG et les backups.
 
+## Immich 3.4.3 → 4.0.1
+
+Chart `0.14.0` (OCI), image `v4.0.1`. L'app `immich` est en auto-sync :
+**merger la PR déclenche la migration**. Les étapes « Avant » se font donc
+avant le merge.
+
+Postgres 17.9 et VectorChord 1.1.1 restent en place : la v4 accepte
+Postgres ≥ 14 et VectorChord ≥ 0.4 et < 2. Le passage à Postgres 19 est
+facultatif et se traiterait à part.
+
+Points à connaître :
+
+- pas de retour arrière du schéma : revenir en v3 impose de restaurer la base ;
+- les vecteurs (recherche, visages) sont convertis et réindexés au premier
+  démarrage, l'interface est coupée pendant ce temps ;
+- les applications mobiles doivent être en v3 ou v4, la v2 n'est plus acceptée ;
+- l'URL du machine learning est fixée par le chart et devient non modifiable
+  dans l'interface ;
+- les liens partagés créés par l'API n'autorisent plus l'envoi par défaut ;
+- les en-têtes de sécurité (helmet) sont actifs par défaut : l'intégration
+  dans une iframe d'un autre domaine ou un fond de carte externe ne
+  fonctionnent plus sans configuration.
+
+### Avant
+
+Ne pas chevaucher un palier Longhorn : volumes `healthy` et aucun upgrade en
+cours.
+
+```bash
+export KUBECONFIG=~/.talos/kubeconfig-prod
+
+# 1. Backup CNPG vers MinIO, attendre "completed"
+kubectl apply -f - <<'EOF'
+apiVersion: postgresql.cnpg.io/v1
+kind: Backup
+metadata:
+  name: immich-db-pre-v4
+  namespace: immich
+spec:
+  method: barmanObjectStore
+  cluster:
+    name: immich-db
+EOF
+kubectl -n immich get backup immich-db-pre-v4 -w
+
+# 2. Dump local, c'est lui qui sert au retour arrière
+DB=$(kubectl -n immich get pod \
+  -l cnpg.io/cluster=immich-db,cnpg.io/instanceRole=primary -o name)
+kubectl -n immich exec "$DB" -c postgres -- \
+  pg_dump -Fc immich > ~/immich-pre-v4.dump
+ls -lh ~/immich-pre-v4.dump
+kubectl -n immich exec -i "$DB" -c postgres -- \
+  pg_restore --list < ~/immich-pre-v4.dump | tail -3
+
+# 3. Place libre : les tables de vecteurs sont réécrites
+kubectl -n immich exec "$DB" -c postgres -- df -h /var/lib/postgresql/data
+```
+
+4. Snapshot ZFS des photos, dans le shell TrueNAS. `zfs list` donne le dataset
+   monté sur `/mnt/data/photos` (`data/photos` si c'est un dataset à part,
+   sinon le parent) :
+
+```bash
+zfs list -o name,mountpoint,used | grep /mnt/data
+zfs snapshot data/photos@pre-immich-v4
+zfs list -t snapshot | grep pre-immich-v4
+```
+
+### Pendant et après
+
+```bash
+kubectl -n immich get pods -w
+kubectl -n immich logs deploy/immich-server -f
+```
+
+Ne pas redémarrer le pod tant que les lignes `Reindexing` ne sont pas suivies
+de `Reindexed`. La probe de démarrage laisse 30 minutes. Vérifier ensuite :
+
+- la version dans l'interface et l'absence de `schema drift` dans les logs ;
+- l'ouverture de photos anciennes, un envoi depuis le téléphone ;
+- une recherche par texte et la page des personnes ;
+- l'absence d'`OOMKilled` sur `immich-machine-learning`.
+
+Une fois validé, supprimer le snapshot ZFS et le dump local.
+
+### Retour arrière
+
+1. Faire un revert de la PR et la merger, attendre le pod `immich-server` en
+   `v3.4.3` (il peut boucler tant que la base est en v4).
+2. Restaurer le dump dans une base à côté, puis échanger les noms. La base v4
+   reste disponible sous `immich_v4` :
+
+```bash
+DB=$(kubectl -n immich get pod \
+  -l cnpg.io/cluster=immich-db,cnpg.io/instanceRole=primary -o name)
+kubectl -n immich exec "$DB" -c postgres -- \
+  psql -c 'CREATE DATABASE immich_restore OWNER immich'
+kubectl -n immich exec -i "$DB" -c postgres -- \
+  pg_restore -d immich_restore --exit-on-error < ~/immich-pre-v4.dump
+kubectl -n immich exec -i "$DB" -c postgres -- psql -v ON_ERROR_STOP=1 <<'EOF'
+ALTER DATABASE immich ALLOW_CONNECTIONS false;
+SELECT count(pg_terminate_backend(pid)) FROM pg_stat_activity WHERE datname = 'immich';
+SELECT pg_sleep(1);
+ALTER DATABASE immich RENAME TO immich_v4;
+ALTER DATABASE immich_restore RENAME TO immich;
+EOF
+kubectl -n immich rollout restart deploy/immich-server
+```
+
+Les photos envoyées après la migration restent sur le NFS mais ne sont plus
+connues de la base restaurée : il faut les réimporter. Ne restaurer le snapshot
+ZFS que si des fichiers ont été perdus.
+
 ## Traefik 42.4.3 (fait le 2026-11-27)
 
 État actuel : chart `42.4.3`, Traefik `v3.7.20`.

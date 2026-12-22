@@ -16,7 +16,7 @@ spec:
     - https://helm.cilium.io/
     - https://charts.longhorn.io
     - https://cloudnative-pg.github.io/charts
-    - https://immich-app.github.io/immich-charts
+    - oci://ghcr.io/immich-app/immich-charts
     - https://grafana.github.io/helm-charts
     - https://crowdsecurity.github.io/helm-charts
     - https://kubernetes-sigs.github.io/metrics-server/

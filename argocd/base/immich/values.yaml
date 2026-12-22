@@ -4,7 +4,7 @@ controllers:
       main:
         image:
           # renovate: datasource=docker depName=ghcr.io/immich-app/immich-server
-          tag: v3.4.3
+          tag: v4.0.1
         env:
           DB_HOSTNAME: immich-db-rw
           DB_PORT: "5432"
@@ -56,8 +56,20 @@ server:
   enabled: true
   controllers:
     main:
+      # Couper l'ancien pod avant de demarrer le nouveau: les migrations de
+      # schema ne doivent pas tourner pendant que l'ancienne version ecrit.
+      rollingUpdate:
+        surge: 0
+        unavailable: 1
       containers:
         main:
+          # Le serveur ne repond au ping qu'une fois les migrations et la
+          # reindexation des vecteurs terminees. 30 min au lieu de 5, pour que
+          # la probe ne tue pas le pod au milieu.
+          probes:
+            startup:
+              spec:
+                failureThreshold: 180
           image:
             repository: ghcr.io/immich-app/immich-server
             pullPolicy: IfNotPresent
@@ -85,13 +97,16 @@ machine-learning:
           image:
             repository: ghcr.io/immich-app/immich-machine-learning
             pullPolicy: IfNotPresent
+          # La v4 telecharge et charge de nouveaux exports de modeles (revision
+          # v2). Leur empreinte n'est pas mesuree ici: marge de precaution, a
+          # resserrer avec Goldilocks.
           resources:
             requests:
               cpu: 100m
               memory: 256Mi
             limits:
               cpu: "1"
-              memory: 512Mi
+              memory: 2Gi
   persistence:
     cache:
       enabled: true
