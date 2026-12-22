@@ -1,5 +1,32 @@
 # Changelog
 
+## [0.12.0](https://github.com/streamixs/cluster/compare/v0.11.0...v0.12.0) (2026-12-22)
+
+
+### Features
+
+* **backup:** copie hors site chiffrée des backups et des photos ([#378](https://github.com/streamixs/cluster/issues/378)) ([e66b08a](https://github.com/streamixs/cluster/commit/e66b08ae128d5384b1841e932588147f1c06753c))
+* **hermes:** passer à v1.0.8 et suivre le nouveau versioning SemVer ([#366](https://github.com/streamixs/cluster/issues/366)) ([65e78af](https://github.com/streamixs/cluster/commit/65e78afa7bb6a957d3ff7f0746a970f9de922742))
+* **immich:** passer à la v4.0.1 ([#377](https://github.com/streamixs/cluster/issues/377)) ([4940c8a](https://github.com/streamixs/cluster/commit/4940c8a7d19c2fb80aa7d58118232bdc491d76e7))
+* **media:** deployer Cmdarr pour la decouverte Last.fm ([#341](https://github.com/streamixs/cluster/issues/341)) ([03caeac](https://github.com/streamixs/cluster/commit/03caeac3cb5ecdcee1df153cb2ca7c20fa09571d))
+
+
+### Bug Fixes
+
+* appliquer les corrections rapides de la revue du lab ([#369](https://github.com/streamixs/cluster/issues/369)) ([44d83c2](https://github.com/streamixs/cluster/commit/44d83c209c4210a3ffe2a794a6f69ab4ff3854a1))
+* **backup:** passer la copie hors site sur l'API native de B2 ([#379](https://github.com/streamixs/cluster/issues/379)) ([c1e7dc0](https://github.com/streamixs/cluster/commit/c1e7dc0fb63604c9c24baaa0eeb6376057194c6a))
+* **cert-manager:** remplacer Quad9 par Google DNS pour la propagation DNS-01 ([#360](https://github.com/streamixs/cluster/issues/360)) ([14f4df9](https://github.com/streamixs/cluster/commit/14f4df9310dd3724de066959f0e5b31469c3ed81))
+* **hermes:** rendre /opt/data propriété de l'UID 10000 ([#367](https://github.com/streamixs/cluster/issues/367)) ([88e1f16](https://github.com/streamixs/cluster/commit/88e1f1621e24037be55d943da410a9766abf3e4e))
+* **hermes:** transcrire les vocaux Telegram en français ([#368](https://github.com/streamixs/cluster/issues/368)) ([b43e38b](https://github.com/streamixs/cluster/commit/b43e38b1179fae21f18016ff578ed6e83fcc1758))
+* **longhorn:** passer au chart 1.10.5 (palier 3/6) ([#375](https://github.com/streamixs/cluster/issues/375)) ([09ddf9c](https://github.com/streamixs/cluster/commit/09ddf9c83433697dad6bb868096fc52bd8686424))
+* **longhorn:** passer au chart 1.8.2 (palier 1/6) ([#371](https://github.com/streamixs/cluster/issues/371)) ([8848e9d](https://github.com/streamixs/cluster/commit/8848e9d97669d1688aae0ea6cf5575dea10d07ef))
+* **longhorn:** passer au chart 1.9.2 (palier 2/6) ([#374](https://github.com/streamixs/cluster/issues/374)) ([4fbdde7](https://github.com/streamixs/cluster/commit/4fbdde7b8afef7dc7dce194cef4a48ff318fa578))
+* **media:** monter la bibliotheque musique dans Cmdarr ([#344](https://github.com/streamixs/cluster/issues/344)) ([0e88c21](https://github.com/streamixs/cluster/commit/0e88c211cfc6dbc25bd143ebd6eb110e34f79b89))
+* **monitoring:** corriger l'OOM de Cmdarr et filtrer les alertes info ([#348](https://github.com/streamixs/cluster/issues/348)) ([c088407](https://github.com/streamixs/cluster/commit/c088407fa96cd9dfc9ca397c9558163e0501b361))
+* **monitoring:** ne plus notifier PrometheusMissingRuleEvaluations ([#349](https://github.com/streamixs/cluster/issues/349)) ([fc73cb3](https://github.com/streamixs/cluster/commit/fc73cb34d63d44ca57056f75a6372afdc2611964))
+* **scripts:** backup-configs-local compatible avec le bash 3.2 de macOS ([#372](https://github.com/streamixs/cluster/issues/372)) ([32350c9](https://github.com/streamixs/cluster/commit/32350c9d9fd2f3d1c387c52770d7bcecc31a7814))
+* **scripts:** repli Python dans backup-configs-local pour les images sans tar ([#373](https://github.com/streamixs/cluster/issues/373)) ([c8b6685](https://github.com/streamixs/cluster/commit/c8b6685988e8a0e8bc6464a4a92be2d752cee5dd))
+
 ## [0.11.0](https://github.com/streamixs/cluster/compare/v0.10.0...v0.11.0) (2026-12-05)
 
 
