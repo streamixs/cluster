@@ -221,6 +221,16 @@ Points propres à certains paliers :
   `BackupTarget` `default`). Vérifier qu'elle est `Available`.
 - 1.10 : toutes les CRDs Longhorn doivent n'avoir que `v1beta2` dans
   `status.storedVersions` avant le palier (vérifié le 2026-12-21 : OK).
+  Piège rencontré : le chart 1.10 retire `spec.conversion` de 5 CRDs
+  (`volumes`, `backingimages`, `backuptargets`, `engineimages`, `nodes`).
+  En Server-Side Apply, ArgoCD retire `strategy` mais `webhookClientConfig`
+  (posé par le manager 1.9) reste : l'API refuse les CRDs
+  (`spec.conversion.strategy: Required value`), le schéma reste celui de 1.9
+  et les managers 1.10 plantent en `strict decoding error`
+  (`spec.backupBlockSize`). Correctif, puis nouvelle sync :
+  `for c in volumes backingimages backuptargets engineimages nodes; do kubectl patch crd $c.longhorn.io --type json -p '[{"op":"replace","path":"/spec/conversion","value":{"strategy":"None"}}]'; done`
+  Les charts 1.11 et 1.12 n'ont plus de bloc `conversion` : le piège ne
+  revient pas.
 - 1.12 : viser 1.12.2 (NetworkPolicies internes actives par défaut depuis
   1.12.1, appliquées par Cilium).
 - 1.13 : `csi.allowControllerSecretAccess: false`.
@@ -229,7 +239,8 @@ Points propres à certains paliers :
 |---|---|---|
 | 2026-12-21 | 1.7.2 → 1.8.2 | OK. BackupTarget `default` migrée et `Available`, 45 volumes en moteur v1.8.2 (upgrade moteur auto activé à la main) |
 | 2026-12-21 | 1.8.2 → 1.9.2 | OK. Synchronisé automatiquement au merge (auto-sync encore actif), 45 volumes passés seuls en moteur v1.9.2 |
-| | 1.9.2 → 1.10.5 | PR ouverte |
+| 2026-12-22 | 1.9.2 → 1.10.5 | Sync bloquée par les CRDs (piège `spec.conversion` ci-dessus), débloquée par le patch. 45 volumes en moteur v1.10.5. Validation finale en cours (backup, BackupTarget, ArgoCD) |
+| | 1.10.5 → 1.11.3 | PR ouverte |
 
 ## CNPG
 
