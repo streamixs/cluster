@@ -55,7 +55,7 @@ Cilium. Les probes kubelet continuent de fonctionner.
 |---|---|---|
 | `argocd` | `baseline` | labels gérés par Terraform |
 | `auth` | `restricted` | oauth2-proxy |
-| `backup` | `baseline` | etcd-snapshot |
+| `backup` | `baseline` | etcd-snapshot, offsite-minio, offsite-photos (uid 0 pour NFS) |
 | `crowdsec` | `privileged` | agent avec `hostPath` sur `/var/log` |
 | `external-services` | `baseline` | aucun pod |
 | `goldilocks` | `restricted` | |

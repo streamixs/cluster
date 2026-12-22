@@ -1,0 +1,36 @@
+# Second PV vers l'export NFS des photos : un PV ne se lie qu'a un seul PVC, et
+# celui d'Immich vit dans un autre namespace. Le conteneur le monte en lecture
+# seule.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: immich-library-offsite-pv
+spec:
+  capacity:
+    storage: 2Ti
+  accessModes:
+    - ReadOnlyMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  claimRef:
+    namespace: backup
+    name: immich-library-offsite-pvc
+  mountOptions:
+    - noatime
+    - nfsvers=4
+  nfs:
+    server: 192.168.1.10
+    path: /mnt/data/photos
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: immich-library-offsite-pvc
+spec:
+  accessModes:
+    - ReadOnlyMany
+  resources:
+    requests:
+      storage: 2Ti
+  storageClassName: ""
+  volumeName: immich-library-offsite-pv

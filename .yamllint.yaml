@@ -28,6 +28,7 @@ ignore: |
   argocd/apps/crowdsec/secrets/lapi-secrets.yaml
   argocd/base/backup/secrets/etcd-backup-talosconfig.yaml
   argocd/base/backup/secrets/minio-backup-credentials.yaml
+  argocd/base/backup/secrets/offsite-credentials.yaml
   argocd/base/immich/postgres/secrets/minio-backup-credentials.yaml
   argocd/base/securo/postgres/secrets/minio-backup-credentials.yaml
   argocd/apps/longhorn/secrets/minio-backup-credentials.yaml

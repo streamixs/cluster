@@ -30,3 +30,40 @@ spec:
         - ports:
             - port: "9000"
               protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: offsite
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/component: offsite
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+          rules:
+            dns:
+              - matchPattern: "*"
+    # Stockage hors site. A changer avec OFFSITE_ENDPOINT si on quitte B2
+    # (R2 : "*.r2.cloudflarestorage.com").
+    - toFQDNs:
+        - matchPattern: "s3.*.backblazeb2.com"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    - toCIDR:
+        - 192.168.1.7/32
+      toPorts:
+        - ports:
+            - port: "9000"
+              protocol: TCP

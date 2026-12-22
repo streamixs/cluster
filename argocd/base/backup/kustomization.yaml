@@ -7,7 +7,16 @@ resources:
   - namespace.yaml
   - configmap-etcd-snapshot.yaml
   - cronjob-etcd-snapshot.yaml
+  - configmap-offsite.yaml
+  - cronjob-offsite-minio.yaml
+  - cronjob-offsite-photos.yaml
+  - immich-library-offsite.yaml
   - networkpolicy.yaml
+
+configMapGenerator:
+  - name: offsite-scripts
+    files:
+      - offsite-sync.sh
 
 generators:
   - secret-generator.yaml

@@ -1,0 +1,116 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: offsite-photos
+  labels:
+    app.kubernetes.io/name: offsite-photos
+    app.kubernetes.io/component: offsite
+spec:
+  # Apres la copie de la base : au pire, la copie contient des photos que la
+  # base ne connait pas encore, jamais l'inverse.
+  schedule: "0 5 * * *"
+  timeZone: Europe/Paris
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      # Le premier envoi (~167 Go) peut durer plusieurs jours. S'il est coupe, le
+      # passage suivant reprend avec les fichiers manquants.
+      activeDeadlineSeconds: 259200
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: offsite-photos
+            app.kubernetes.io/component: offsite
+        spec:
+          priorityClassName: platform-batch
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          containers:
+            - name: rclone
+              image: rclone/rclone:1.71.2
+              imagePullPolicy: IfNotPresent
+              workingDir: /tmp
+              command:
+                - sh
+                - /scripts/offsite-sync.sh
+                - photos
+              envFrom:
+                - configMapRef:
+                    name: offsite-config
+              env:
+                - name: RCLONE_CONFIG_OFFSITE_ENDPOINT
+                  valueFrom:
+                    secretKeyRef:
+                      name: offsite-credentials
+                      key: OFFSITE_ENDPOINT
+                - name: RCLONE_CONFIG_OFFSITE_REGION
+                  valueFrom:
+                    secretKeyRef:
+                      name: offsite-credentials
+                      key: OFFSITE_REGION
+                - name: RCLONE_CONFIG_OFFSITE_ACCESS_KEY_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: offsite-credentials
+                      key: OFFSITE_ACCESS_KEY_ID
+                - name: RCLONE_CONFIG_OFFSITE_SECRET_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: offsite-credentials
+                      key: OFFSITE_SECRET_ACCESS_KEY
+                - name: OFFSITE_BUCKET
+                  valueFrom:
+                    secretKeyRef:
+                      name: offsite-credentials
+                      key: OFFSITE_BUCKET
+                - name: OFFSITE_CRYPT_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: offsite-credentials
+                      key: OFFSITE_CRYPT_PASSWORD
+                - name: OFFSITE_CRYPT_SALT
+                  valueFrom:
+                    secretKeyRef:
+                      name: offsite-credentials
+                      key: OFFSITE_CRYPT_SALT
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  cpu: "1"
+                  memory: 1Gi
+              securityContext:
+                # Meme identite que immich-server (uid 0) : l'export NFS applique
+                # ainsi les memes droits, sans dependre du mode des fichiers.
+                runAsUser: 0
+                runAsGroup: 0
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+                seccompProfile:
+                  type: RuntimeDefault
+              volumeMounts:
+                - name: tmp
+                  mountPath: /tmp
+                - name: scripts
+                  mountPath: /scripts
+                  readOnly: true
+                - name: photos
+                  mountPath: /photos
+                  readOnly: true
+          volumes:
+            - name: tmp
+              emptyDir: {}
+            - name: scripts
+              configMap:
+                name: offsite-scripts
+            - name: photos
+              persistentVolumeClaim:
+                claimName: immich-library-offsite-pvc
