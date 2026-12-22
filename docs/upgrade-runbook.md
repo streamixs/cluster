@@ -230,7 +230,10 @@ Points propres à certains paliers :
   (`spec.backupBlockSize`). Correctif, puis nouvelle sync :
   `for c in volumes backingimages backuptargets engineimages nodes; do kubectl patch crd $c.longhorn.io --type json -p '[{"op":"replace","path":"/spec/conversion","value":{"strategy":"None"}}]'; done`
   Les charts 1.11 et 1.12 n'ont plus de bloc `conversion` : le piège ne
-  revient pas.
+  revient pas. Le Service `longhorn-conversion-webhook`, absent du chart
+  depuis 1.10, reste ensuite `OutOfSync` (sync manuelle sans prune) : le
+  supprimer avec
+  `kubectl -n longhorn-system delete service longhorn-conversion-webhook`.
 - 1.12 : viser 1.12.2 (NetworkPolicies internes actives par défaut depuis
   1.12.1, appliquées par Cilium).
 - 1.13 : `csi.allowControllerSecretAccess: false`.
@@ -239,7 +242,7 @@ Points propres à certains paliers :
 |---|---|---|
 | 2026-12-21 | 1.7.2 → 1.8.2 | OK. BackupTarget `default` migrée et `Available`, 45 volumes en moteur v1.8.2 (upgrade moteur auto activé à la main) |
 | 2026-12-21 | 1.8.2 → 1.9.2 | OK. Synchronisé automatiquement au merge (auto-sync encore actif), 45 volumes passés seuls en moteur v1.9.2 |
-| 2026-12-22 | 1.9.2 → 1.10.5 | Sync bloquée par les CRDs (piège `spec.conversion` ci-dessus), débloquée par le patch. 45 volumes en moteur v1.10.5. Validation finale en cours (backup, BackupTarget, ArgoCD) |
+| 2026-12-22 | 1.9.2 → 1.10.5 | OK après correctif. Sync bloquée par les CRDs (piège `spec.conversion` ci-dessus), débloquée par le patch. Managers 2/2, 45 volumes en moteur v1.10.5, backup manuel `critical-daily` OK, BackupTarget `Available`. Service `longhorn-conversion-webhook` orphelin à supprimer |
 | | 1.10.5 → 1.11.3 | PR ouverte |
 
 ## CNPG
