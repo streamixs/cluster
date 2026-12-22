@@ -53,10 +53,11 @@ spec:
           rules:
             dns:
               - matchPattern: "*"
-    # Stockage hors site. A changer avec OFFSITE_ENDPOINT si on quitte B2
-    # (R2 : "*.r2.cloudflarestorage.com").
+    # Backblaze B2 : API et telechargement sur backblazeb2.com, envoi sur des
+    # serveurs podNNN.backblaze.com attribues a chaque session.
     - toFQDNs:
-        - matchPattern: "s3.*.backblazeb2.com"
+        - matchPattern: "*.backblazeb2.com"
+        - matchPattern: "*.backblaze.com"
       toPorts:
         - ports:
             - port: "443"

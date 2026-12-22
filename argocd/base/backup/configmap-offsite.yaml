@@ -8,11 +8,14 @@ data:
   RCLONE_CONFIG_SILO_TYPE: s3
   RCLONE_CONFIG_SILO_PROVIDER: Minio
   RCLONE_CONFIG_SILO_NO_CHECK_BUCKET: "true"
-  RCLONE_CONFIG_OFFSITE_TYPE: s3
-  RCLONE_CONFIG_OFFSITE_PROVIDER: Other
-  # Path style : un seul nom d'hote a autoriser dans la NetworkPolicy.
-  RCLONE_CONFIG_OFFSITE_FORCE_PATH_STYLE: "true"
-  RCLONE_CONFIG_OFFSITE_NO_CHECK_BUCKET: "true"
+  # API native de B2 plutot que son API S3 : le listing y donne la date des
+  # fichiers. En S3, rclone fait un HeadObject (classe B) par objet present, a
+  # chaque passage.
+  RCLONE_CONFIG_OFFSITE_TYPE: b2
+  # Gros fichiers : 4 transferts x 2 morceaux x 16 Mio = 128 Mio de tampon, au
+  # lieu de 1,5 Gio par defaut.
+  RCLONE_CONFIG_OFFSITE_CHUNK_SIZE: 16M
+  RCLONE_CONFIG_OFFSITE_UPLOAD_CONCURRENCY: "2"
   RCLONE_CONFIG_VAULT_TYPE: crypt
   # 2 Mio/s (~17 Mbit/s) en journee, sans limite la nuit.
   RCLONE_BWLIMIT: "08:00,2M 23:00,off"

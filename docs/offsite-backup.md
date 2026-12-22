@@ -1,8 +1,8 @@
 # Copie hors site
 
 MinIO et TrueNAS tournent sur le même hôte Proxmox. Deux CronJobs du namespace
-`backup` envoient chaque jour une copie chiffrée vers un stockage S3 externe
-(Backblaze B2 par défaut).
+`backup` envoient chaque jour une copie chiffrée vers un stockage externe
+(Backblaze B2).
 
 | CronJob | Heure | Source | Destination |
 |---|---|---|---|
@@ -69,16 +69,26 @@ brew install b2-tools rclone sops
    ```
 
    La commande affiche le `keyID` puis l'`applicationKey`, une seule fois.
-5. Remplir le Secret SOPS. Le script demande l'endpoint (visible sur la page du
-   bucket, par exemple `s3.eu-central-003.backblazeb2.com`), le bucket et la
-   clé, puis génère la clé de chiffrement :
+5. Relever les plafonds dans *Caps & Alerts*. Sans cela, un compte neuf est
+   bloqué à 10 Go stockés, 1 Go téléchargé et 2 500 appels de classe B ou C par
+   jour, et l'envoi échoue avec une erreur 403 `cap exceeded` :
+
+   | Plafond | Valeur conseillée |
+   |---|---|
+   | Stockage | assez pour 300 Go (~2,10 $ par mois), à relever si les photos augmentent |
+   | Classe B et C | au-dessus des 2 500 par défaut : ces appels sont [gratuits](https://www.backblaze.com/cloud-storage/transaction-pricing) |
+   | Téléchargement | laisser bas, à relever le jour d'un restore complet |
+
+   Les compteurs repartent à zéro chaque jour à minuit GMT.
+6. Remplir le Secret SOPS. Le script demande le bucket et la clé, puis génère la
+   clé de chiffrement :
 
    ```bash
    scripts/offsite-secret.sh
    scripts/offsite-rclone.sh lsd vault:   # ne doit renvoyer aucune erreur
    ```
 
-6. Commiter `argocd/base/backup/secrets/offsite-credentials.yaml`, merger, puis
+7. Commiter `argocd/base/backup/secrets/offsite-credentials.yaml`, merger, puis
    lancer le premier envoi sans attendre la nuit :
 
    ```bash
@@ -87,7 +97,7 @@ brew install b2-tools rclone sops
    kubectl -n backup logs -f job/offsite-minio-manual
    ```
 
-7. Se déconnecter de la clé maître : `b2 account clear`.
+8. Se déconnecter de la clé maître : `b2 account clear`.
 
 ## Clés à garder hors ligne
 
@@ -101,7 +111,7 @@ La clé age et le dépôt GitHub suffisent pour restaurer. Garder aussi
 dépôt. **Sans aucune de ces clés, la copie est irrécupérable**, Backblaze ne
 peut rien y faire.
 
-`offsite-secret.sh` peut être relancé pour changer de clé S3 : il conserve la
+`offsite-secret.sh` peut être relancé pour changer de clé B2 : il conserve la
 clé de chiffrement en place.
 
 ## Restore
@@ -136,7 +146,7 @@ qu'elles sont lisibles, puis supprimer `./restore`.
 qu'elle était à une date donnée.
 
 ```bash
-RCLONE_S3_VERSION_AT=2026-12-20 scripts/offsite-rclone.sh ls vault:photos/upload
+RCLONE_B2_VERSION_AT=2026-12-20 scripts/offsite-rclone.sh ls vault:photos/upload
 ```
 
 ## Dépannage
@@ -146,7 +156,7 @@ kubectl -n backup get cronjob,jobs,pods -l app.kubernetes.io/component=offsite
 kubectl -n backup logs -l app.kubernetes.io/component=offsite --tail=100
 ```
 
-- `secret offsite-credentials pas encore rempli` : faire l'étape 5.
+- `secret offsite-credentials pas encore rempli` : faire l'étape 6.
 - `--max-delete threshold reached` : beaucoup de fichiers ont disparu de la
   source. Si c'est voulu, relancer une fois avec une limite plus haute :
 
@@ -158,13 +168,22 @@ kubectl -n backup logs -l app.kubernetes.io/component=offsite --tail=100
   ```
 
 - Erreur réseau vers le stockage : la CiliumNetworkPolicy `offsite` n'autorise
-  que `s3.*.backblazeb2.com`.
+  que `*.backblazeb2.com` et `*.backblaze.com`.
+- `cap exceeded` : relever le plafond concerné (étape 5). Le passage suivant
+  reprend où l'envoi s'est arrêté.
 - `OffsiteBackupStale` : aucune copie réussie depuis 48 h. L'alerte reste
   muette tant que le premier envoi n'est pas terminé.
 
+## Appels à l'API B2
+
+rclone utilise l'API native de B2 (`type: b2`), pas son API S3. Il compare les
+fichiers par taille et date de modification ; l'API native donne la date dans le
+listing (classe C, 1 000 fichiers par appel). L'API S3 demande en plus un
+`HeadObject` (classe B) par fichier déjà copié, à chaque passage.
+
 ## Changer de fournisseur
 
-Relancer `scripts/offsite-secret.sh` avec le nouvel endpoint et adapter
-`toFQDNs` dans `argocd/base/backup/networkpolicy.yaml`. Chez un fournisseur
-sans versions d'objets (R2, par exemple), les 30 jours d'historique
-disparaissent.
+Adapter le remote `offsite` dans `argocd/base/backup/configmap-offsite.yaml`,
+les variables des deux CronJobs, `scripts/offsite-rclone.sh` et `toFQDNs` dans
+`argocd/base/backup/networkpolicy.yaml`. Chez un fournisseur sans versions
+d'objets (R2, par exemple), les 30 jours d'historique disparaissent.
