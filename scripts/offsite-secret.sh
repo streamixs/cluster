@@ -3,7 +3,7 @@
 # Remplit le Secret SOPS de la copie hors site (docs/offsite-backup.md).
 #
 # La cle de chiffrement est generee au premier passage puis conservee : une
-# rotation de la cle S3 ne doit jamais rendre la copie existante illisible.
+# rotation de la cle B2 ne doit jamais rendre la copie existante illisible.
 #
 # Prerequis : sops, openssl, .config/age.agekey
 set -euo pipefail
@@ -22,24 +22,12 @@ password="$(current OFFSITE_CRYPT_PASSWORD)"
 salt="$(current OFFSITE_CRYPT_SALT)"
 [ -n "$password" ] && [ -n "$salt" ] || { echo "ERREUR: $SECRET illisible"; exit 1; }
 
-read -rp "Endpoint S3 (ex. s3.eu-central-003.backblazeb2.com) : " endpoint
 read -rp "Nom du bucket : " bucket
 read -rp "keyID : " key_id
 read -rsp "applicationKey (saisie masquee) : " app_key
 echo
 
-endpoint="${endpoint#https://}"
-endpoint="${endpoint%/}"
-case "$endpoint" in
-  s3.*.backblazeb2.com)
-    region="${endpoint#s3.}"
-    region="${region%.backblazeb2.com}"
-    ;;
-  *)
-    read -rp "Region S3 (auto pour R2) : " region
-    ;;
-esac
-for value in "$endpoint" "$bucket" "$key_id" "$app_key" "$region"; do
+for value in "$bucket" "$key_id" "$app_key"; do
   [ -n "$value" ] || { echo "ERREUR: valeur vide, rien n'est modifie"; exit 1; }
 done
 
@@ -63,8 +51,6 @@ metadata:
   namespace: backup
 type: Opaque
 stringData:
-  OFFSITE_ENDPOINT: $(q "https://$endpoint")
-  OFFSITE_REGION: $(q "$region")
   OFFSITE_BUCKET: $(q "$bucket")
   OFFSITE_ACCESS_KEY_ID: $(q "$key_id")
   OFFSITE_SECRET_ACCESS_KEY: $(q "$app_key")

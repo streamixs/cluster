@@ -19,21 +19,14 @@ get() { sops decrypt --extract "[\"stringData\"][\"$1\"]" "$SECRET"; }
 
 bucket="$(get OFFSITE_BUCKET)"
 [ "$bucket" != A_REMPLACER ] || { echo "ERREUR: lancer d'abord scripts/offsite-secret.sh"; exit 1; }
-endpoint="$(get OFFSITE_ENDPOINT)"
-region="$(get OFFSITE_REGION)"
 key_id="$(get OFFSITE_ACCESS_KEY_ID)"
 app_key="$(get OFFSITE_SECRET_ACCESS_KEY)"
 password="$(get OFFSITE_CRYPT_PASSWORD | rclone obscure -)"
 salt="$(get OFFSITE_CRYPT_SALT | rclone obscure -)"
 
-export RCLONE_CONFIG_OFFSITE_TYPE=s3
-export RCLONE_CONFIG_OFFSITE_PROVIDER=Other
-export RCLONE_CONFIG_OFFSITE_FORCE_PATH_STYLE=true
-export RCLONE_CONFIG_OFFSITE_NO_CHECK_BUCKET=true
-export RCLONE_CONFIG_OFFSITE_ENDPOINT="$endpoint"
-export RCLONE_CONFIG_OFFSITE_REGION="$region"
-export RCLONE_CONFIG_OFFSITE_ACCESS_KEY_ID="$key_id"
-export RCLONE_CONFIG_OFFSITE_SECRET_ACCESS_KEY="$app_key"
+export RCLONE_CONFIG_OFFSITE_TYPE=b2
+export RCLONE_CONFIG_OFFSITE_ACCOUNT="$key_id"
+export RCLONE_CONFIG_OFFSITE_KEY="$app_key"
 export RCLONE_CONFIG_VAULT_TYPE=crypt
 export RCLONE_CONFIG_VAULT_REMOTE="offsite:$bucket"
 export RCLONE_CONFIG_VAULT_PASSWORD="$password"

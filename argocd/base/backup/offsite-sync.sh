@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# Copie hors site chiffree (rclone crypt) vers un stockage S3.
+# Copie hors site chiffree (rclone crypt) vers Backblaze B2.
 #
 #   offsite-sync.sh minio    bucket MinIO des backups -> vault:minio
 #   offsite-sync.sh photos   originaux Immich (NFS)   -> vault:photos

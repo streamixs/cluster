@@ -42,22 +42,12 @@ spec:
                 - configMapRef:
                     name: offsite-config
               env:
-                - name: RCLONE_CONFIG_OFFSITE_ENDPOINT
-                  valueFrom:
-                    secretKeyRef:
-                      name: offsite-credentials
-                      key: OFFSITE_ENDPOINT
-                - name: RCLONE_CONFIG_OFFSITE_REGION
-                  valueFrom:
-                    secretKeyRef:
-                      name: offsite-credentials
-                      key: OFFSITE_REGION
-                - name: RCLONE_CONFIG_OFFSITE_ACCESS_KEY_ID
+                - name: RCLONE_CONFIG_OFFSITE_ACCOUNT
                   valueFrom:
                     secretKeyRef:
                       name: offsite-credentials
                       key: OFFSITE_ACCESS_KEY_ID
-                - name: RCLONE_CONFIG_OFFSITE_SECRET_ACCESS_KEY
+                - name: RCLONE_CONFIG_OFFSITE_KEY
                   valueFrom:
                     secretKeyRef:
                       name: offsite-credentials
