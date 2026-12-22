@@ -31,7 +31,7 @@ spec:
           automountServiceAccountToken: false
           containers:
             - name: rclone
-              image: rclone/rclone:1.71.2
+              image: rclone/rclone:1.76.1
               imagePullPolicy: IfNotPresent
               workingDir: /tmp
               command:
