@@ -84,7 +84,7 @@ lapi:
       # Seul pg_isready sert ici: on reste sur le client de la meme majeure
       # que le serveur CNPG. Tag complet + digest, suivi par le manager
       # Renovate kubernetes.
-      image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+      image: postgres:19.0-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
       command: ["/bin/sh", "-c"]
       args:
         - >-
