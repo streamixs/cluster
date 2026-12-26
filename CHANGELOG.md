@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.1](https://github.com/streamixs/cluster/compare/v0.12.0...v0.12.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **deps:** update rclone/rclone docker tag to v1.76.1 ([#283](https://github.com/streamixs/cluster/issues/283)) ([cf5ae43](https://github.com/streamixs/cluster/commit/cf5ae4383a54949948a12ae05f99df6c28070c5f))
+
 ## [0.12.0](https://github.com/streamixs/cluster/compare/v0.11.0...v0.12.0) (2026-12-22)
 
 
