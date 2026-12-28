@@ -11,10 +11,9 @@
 
 ## P0 — Données et reprise
 
-- [ ] **Copie offsite** : MinIO et TrueNAS sont sur le même hôte Proxmox.
-      CronJobs `offsite-minio` et `offsite-photos` écrits
-      (`docs/offsite-backup.md`). Reste à créer le bucket, remplir le Secret,
-      vérifier le premier envoi et tester un restore depuis cette copie.
+- [ ] **Restore complet depuis la copie hors site** : seule une relecture par
+      échantillon est faite (2026-12-28). Remonter une base CNPG et un volume
+      Longhorn dans le lab jetable à partir de `vault:minio`.
 - [ ] **Snapshots TrueNAS** : ZFS + réplication pour `/mnt/data/photos` et
       `/mnt/data/media` (~11 To). Ce n'est pas couvert par le silo de 48 Go.
 - [ ] **Policy MinIO** : restreindre la clé au seul bucket
@@ -127,6 +126,9 @@
 ## Fait
 
 - [x] Clé age copiée hors ligne (confirmé le 2026-12-22).
+- [x] Copie hors site chiffrée vers Backblaze B2 : backups (10 Gio) et photos
+      (141 Gio), chaque nuit. Relecture par échantillon conforme le 2026-12-28
+      (etcd, photos, CNPG, Longhorn).
 - [x] Revue 2026-12-21 : `preserveResourcesOnDeletion` sur l'ApplicationSet,
       images épinglées tag complet + digest (vectorchord, valkey, python,
       postgres init CrowdSec, Redis Securo) et suivies par Renovate

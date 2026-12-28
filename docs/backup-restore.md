@@ -16,7 +16,7 @@ décembre 2026.
 | `securo-attachments` | Longhorn `RecurringJob` | quotidien 03:00 | 7 backups | automatisé, testé (volume vide) |
 | `crowdsec-web-ui-data` | Longhorn `RecurringJob` | quotidien 03:00 | 7 backups | automatisé |
 | etcd | `talos-backup` CronJob | quotidien 03:30 | 14 j | automatisé, snapshot testé |
-| Photos Immich | copie hors site `offsite-photos` | quotidien 05:00 | miroir + 30 j | à mettre en service |
+| Photos Immich | copie hors site `offsite-photos` | quotidien 05:00 | miroir + 30 j | automatisé, relu par échantillon |
 | Médias NFS | snapshots TrueNAS | à définir | à définir | **non couvert** |
 | Configs Plex / *arr | non sauvegardées | — | — | reconstruisibles |
 | Prometheus / Loki | non sauvegardés | — | — | métriques/logs |
@@ -61,7 +61,7 @@ agrandi. Préfixes utilisés :
   partent hors site, les médias ne sont pas copiés.
 - **Configs Plex / *arr** : reconstruisibles, exclues volontairement pour
   préserver l’espace du silo.
-- **Copie hors site** : restore à tester depuis la copie, voir
+- **Copie hors site** : restore complet à tester depuis la copie, voir
   [`offsite-backup.md`](offsite-backup.md).
 - **Clé age** : copiée hors ligne. Elle ne doit **jamais** être
   stockée sur le silo.

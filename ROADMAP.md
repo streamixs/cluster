@@ -28,7 +28,7 @@ cluster de test.
 - **21 Applications ArgoCD** : 18 en auto-sync `prune + selfHeal`, 3 en sync
   manuelle (`cilium`, `securo`, `traefik`).
 - **Backups** : CNPG Immich/Securo/NetBox, Longhorn `critical-daily` et etcd
-  quotidien. Pas encore de copie offsite ni de snapshots TrueNAS.
+  quotidien, copie offsite chiffrée (B2). Pas de snapshots TrueNAS.
 - **Auth** : Pocket-ID + oauth2-proxy sur la majorité des UI ; OIDC natif pour
   ArgoCD, Immich, Securo, Hermes, NetBox.
 - **Réseau** : Cilium 1.20.5 (kube-proxy replacement, L2, Hubble) et Traefik
@@ -59,7 +59,7 @@ cluster de test.
 
 Un seul control plane et un seul etcd. Le snapshot etcd est testé, pas le
 restore complet. Les backups sont sur le même hôte Proxmox que TrueNAS ; la
-copie hors site est écrite mais pas encore testée. Les photos et médias
+copie hors site est en service, mais seulement relue par échantillon. Les photos et médias
 NFS n'ont pas de snapshots ZFS.
 
 ### 2. Change control réel incomplet
@@ -87,7 +87,8 @@ state Terraform local contient des secrets en clair.
 
 ### Phase 1 — Données et reprise (P0)
 
-- [ ] Copie offsite chiffrée + test de restore depuis cette copie.
+- [x] Copie offsite chiffrée, relue par échantillon.
+- [ ] Restore complet (base + volume) depuis la copie offsite.
 - [x] Clé age offline (gestionnaire de mots de passe + support hors ligne).
 - [ ] Snapshots ZFS + réplication TrueNAS pour photos et médias.
 - [ ] Policy MinIO restreinte au bucket `streamixs-backups`.
