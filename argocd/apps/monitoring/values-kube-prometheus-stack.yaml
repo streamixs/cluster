@@ -48,6 +48,51 @@ alertmanager:
             chat_id: -5447575468
             parse_mode: HTML
             send_resolved: true
+            # Telegram refuse les messages de plus de 4096 caracteres. En HTML,
+            # Alertmanager remplace alors toute l'alerte par un message
+            # d'erreur. Le template par defaut liste tous les labels de chaque
+            # alerte ; celui-ci borne le nombre d'alertes et leur longueur.
+            message: |-
+              {{- define "telegram.alerte" -}}
+              {{- if .Annotations.description }}
+              {{- .Annotations.description | reReplaceAll "\\s+" " " | reReplaceAll "['\"]" "’" | printf "%.220s" }}
+              {{- else if .Annotations.summary }}{{ .Annotations.summary | printf "%.220s" }}
+              {{- else }}{{ .Labels.SortedPairs.Values | join " " | printf "%.220s" }}{{ end }}
+              {{- end -}}
+              {{- if .Alerts.Firing -}}
+              🔥 <b>{{ .GroupLabels.alertname }}</b> ({{ len .Alerts.Firing }})
+              {{- else -}}
+              ✅ <b>{{ .GroupLabels.alertname }}</b> résolue
+              {{- end }}
+              {{- with .CommonLabels.severity }}
+              Sévérité : {{ . }}{{ end }}
+              {{- with .GroupLabels.namespace }}
+              Namespace : {{ . }}{{ end }}
+              {{- with .CommonAnnotations.summary }}
+              {{ printf "%.200s" . }}{{ end }}
+              {{- /* Un volume NFS monte sur 3 noeuds donne 3 alertes au texte identique. */ -}}
+              {{- if .CommonAnnotations.description }}
+
+              {{ template "telegram.alerte" (index .Alerts 0) }}
+              {{- else }}
+              {{- if .Alerts.Firing }}
+              {{ range $i, $a := .Alerts.Firing }}{{ if lt $i 6 }}
+              • {{ template "telegram.alerte" $a }}{{ end }}{{ end }}
+              {{- if gt (len .Alerts.Firing) 6 }}
+              … liste limitée à 6 alertes sur {{ len .Alerts.Firing }}{{ end }}
+              {{- end }}
+              {{- if .Alerts.Resolved }}
+
+              Résolues ({{ len .Alerts.Resolved }}) :
+              {{- range $i, $a := .Alerts.Resolved }}{{ if lt $i 3 }}
+              • {{ template "telegram.alerte" $a }}{{ end }}{{ end }}
+              {{- if gt (len .Alerts.Resolved) 3 }}
+              … liste limitée à 3 alertes sur {{ len .Alerts.Resolved }}{{ end }}
+              {{- end }}
+              {{- end }}
+
+              <a href="{{ .ExternalURL }}/#/alerts">Alertmanager</a>
+              {{- with .CommonAnnotations.runbook_url }} · <a href="{{ . }}">Runbook</a>{{ end }}
       - name: "null"
   alertmanagerSpec:
     # Liens publics dans les notifications (au lieu du service interne).

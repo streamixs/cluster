@@ -68,6 +68,20 @@ Le Secret est monté par l'opérateur dans
 pointent donc vers les URLs publiques, derrière `forward-auth`, au lieu du
 service interne `*.monitoring.svc`.
 
+### Format des messages
+
+Telegram refuse les messages de plus de 4096 caractères. En `parse_mode: HTML`,
+Alertmanager ne tronque pas : il remplace toute l'alerte par « message length
+exceeds Telegram limits », sans erreur dans ses logs. Le template par défaut
+dépassait la limite dès 3 alertes, par exemple un volume NFS presque plein
+monté sur 3 nœuds.
+
+Le champ `message` du receiver `telegram` définit donc un format court : nom,
+sévérité, namespace, résumé et descriptions, avec au plus 6 alertes actives et
+3 résolues, 220 caractères chacune. Un texte commun à toutes les alertes n'est
+affiché qu'une fois. Les labels complets restent dans Alertmanager, lié en bas
+de chaque message.
+
 ### Tester
 
 L'alerte `Watchdog` est envoyée en permanence. Après sync, vérifier :
