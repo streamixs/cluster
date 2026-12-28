@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.12.1](https://github.com/streamixs/cluster/compare/v0.12.0...v0.12.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** update rclone/rclone docker tag to v1.76.1 ([#283](https://github.com/streamixs/cluster/issues/283)) ([cf5ae43](https://github.com/streamixs/cluster/commit/cf5ae4383a54949948a12ae05f99df6c28070c5f))
+* **monitoring:** raccourcir les alertes Telegram trop longues ([#385](https://github.com/streamixs/cluster/issues/385)) ([03dd7a8](https://github.com/streamixs/cluster/commit/03dd7a812b60ca05f090f177bbde624b5b35cb55))
+
 ## [0.12.0](https://github.com/streamixs/cluster/compare/v0.11.0...v0.12.0) (2026-12-22)
 
 
