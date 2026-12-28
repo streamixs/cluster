@@ -149,6 +149,13 @@ qu'elle était à une date donnée.
 RCLONE_B2_VERSION_AT=2026-12-20 scripts/offsite-rclone.sh ls vault:photos/upload
 ```
 
+## Tests effectués (2026-12-28)
+
+- **etcd** : dernier snapshot déchiffré et décompressé, empreinte correcte.
+- **Photos** : 10 originaux de `library/` identiques à ceux d'Immich.
+- **CNPG et Longhorn** : un `backup.info` et 3 blocs lisibles. Aucune base ni
+  aucun volume n'a été remonté.
+
 ## Dépannage
 
 ```bash
@@ -169,6 +176,8 @@ kubectl -n backup logs -l app.kubernetes.io/component=offsite --tail=100
 
 - Erreur réseau vers le stockage : la CiliumNetworkPolicy `offsite` n'autorise
   que `*.backblazeb2.com` et `*.backblaze.com`.
+- `not currently supported on API version number 1` : rclone est trop ancien. Il
+  faut au moins la version 1.73, dans les CronJobs comme sur le Mac.
 - `cap exceeded` : relever le plafond concerné (étape 5). Le passage suivant
   reprend où l'envoi s'est arrêté.
 - `OffsiteBackupStale` : aucune copie réussie depuis 48 h. L'alerte reste
